@@ -9,14 +9,16 @@ namespace Packo.Services
     public class TripListPreloadService : ITripListPreloadService
     {
         private readonly ITripRepository _tripRepository;
+        private readonly IPlaceNamesPreloadService _placeNamesPreloadService;
         private readonly object _gate = new();
         private Task<IReadOnlyList<TripWithStats>>? _cachedRequest;
         private long _dataVersion;
         private long _cachedVersion;
 
-        public TripListPreloadService(ITripRepository tripRepository)
+        public TripListPreloadService(ITripRepository tripRepository, IPlaceNamesPreloadService placeNamesPreloadService)
         {
             _tripRepository = tripRepository;
+            _placeNamesPreloadService = placeNamesPreloadService;
             WeakReferenceMessenger.Default.Register<TripListPreloadService, TripDataChangedMessage>(this, (recipient, _) =>
                 recipient.Invalidate());
             WeakReferenceMessenger.Default.Register<TripListPreloadService, PackingProgressChangedMessage>(this, (recipient, message) =>
@@ -58,7 +60,10 @@ namespace Packo.Services
                     lock (_gate)
                     {
                         if (ReferenceEquals(_cachedRequest, request) && requestVersion == _dataVersion)
+                        {
+                            _ = _placeNamesPreloadService.PrefetchAsync();
                             return result;
+                        }
                     }
 
                     // A trip change or a packing update superseded this result.

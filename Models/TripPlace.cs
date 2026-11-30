@@ -17,6 +17,7 @@ public sealed record TripPlace
     public string UserLabel { get; init; } = string.Empty;
     public string UserNote { get; init; } = string.Empty;
     public List<PlaceAttribution> Attributions { get; init; } = [];
+    public TripPlacePhoto? Thumbnail { get; init; }
     public bool IsGoogle => Id.Length > 7 && Id.StartsWith("google:", StringComparison.Ordinal);
     public bool IsManual => Id.StartsWith("manual:", StringComparison.Ordinal);
 
@@ -41,8 +42,19 @@ public sealed record TripPlace
 }
 
 public sealed record PlaceAttribution(string Name, string? Url = null);
+public sealed record TripPlacePhoto(string Reference, IReadOnlyList<PlaceAttribution>? Attributions = null,
+    string? SourceUrl = null);
+public sealed record TripPlacePhotoPreview(TripPlacePhoto Photo, byte[] Bytes);
 public sealed record TripPlaceDetails(TripPlace Place, string? PhotoReference = null,
-    IReadOnlyList<PlaceAttribution>? PhotoAttributions = null, string? PhotoSourceUrl = null);
+    IReadOnlyList<PlaceAttribution>? PhotoAttributions = null, string? PhotoSourceUrl = null,
+    IReadOnlyList<TripPlacePhoto>? Photos = null)
+{
+    public IReadOnlyList<TripPlacePhoto> AvailablePhotos => Photos is { Count: > 0 }
+        ? Photos.Where(x => !string.IsNullOrWhiteSpace(x.Reference)).DistinctBy(x => x.Reference).Take(2).ToArray()
+        : PhotoReference is not null ? [new(PhotoReference, PhotoAttributions, PhotoSourceUrl)] : [];
+}
+
+public enum SavedPlacesSort { NotVisitedFirst, VisitedFirst, NameAscending, NameDescending }
 
 public sealed record SavedTripPlace(TripPlace Place, bool Visited = false);
 

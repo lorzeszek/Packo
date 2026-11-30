@@ -77,10 +77,10 @@ namespace Packo
 #endif
             });
 
-            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("ReminderBodyNoUnderline", (handler, view) =>
+            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("PopupNotesNoUnderline", (handler, view) =>
             {
 #if ANDROID
-                if (view.AutomationId == "ReminderBodyEditor")
+                if (view.AutomationId is "ReminderBodyEditor" or "PlaceNoteEditor" or "ManualPlaceNoteEditor")
                     handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
 #endif
             });
@@ -104,6 +104,7 @@ namespace Packo
 
             builder.Services.AddSingleton<ISupabaseService, SupabaseService>();
             builder.Services.AddSingleton<ISessionService, SessionService>();
+            builder.Services.AddTransient<IAccountAccessService, AccountAccessService>();
 
             // === Repositories ===
             builder.Services.AddSingleton<LocalTripRepository>();
@@ -111,6 +112,11 @@ namespace Packo
 
             builder.Services.AddSingleton<LocalPackingItemRepository>();
             builder.Services.AddSingleton<ITripPlacesRepository, LocalTripPlacesRepository>();
+            builder.Services.AddSingleton<TripPlacesSessionCache>();
+            builder.Services.AddSingleton<IPlaceNamesPreloadService>(sp => new PlaceNamesPreloadService(
+                sp.GetRequiredService<ITripPlacesRepository>(), sp.GetRequiredService<IPlaceSuggestionService>(),
+                sp.GetRequiredService<TripPlacesSessionCache>(), sp.GetRequiredService<ISessionService>(),
+                () => Connectivity.Current.NetworkAccess == NetworkAccess.Internet));
             builder.Services.AddSingleton<SupabasePackingItemRepository>();
 
             builder.Services.AddSingleton(sp =>
@@ -163,6 +169,7 @@ namespace Packo
             builder.Services.AddTransient<WeatherPage>();
             builder.Services.AddTransient<DocsPage>();
             builder.Services.AddTransient<SettingsPage>();
+            builder.Services.AddTransient<PremiumPage>();
             builder.Services.AddSingleton<ShellHeaderView>();
 
             builder.Services.AddTransient<StartViewModel>();
@@ -173,6 +180,7 @@ namespace Packo
             builder.Services.AddTransient<WeatherViewModel>();
             builder.Services.AddTransient<DocsViewModel>();
             builder.Services.AddTransient<SettingsViewModel>();
+            builder.Services.AddTransient<PremiumViewModel>();
             builder.Services.AddSingleton<ShellHeaderViewModel>();
 
             //builder.Services.AddScoped<LocalTripRepository>();

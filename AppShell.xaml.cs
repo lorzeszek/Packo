@@ -16,6 +16,7 @@ namespace Packo
             Routing.RegisterRoute(PackingListPage.EditorRoute, typeof(PackingListPage));
             Routing.RegisterRoute(StartViewModel.Route, typeof(StartPage));
             Routing.RegisterRoute(TripPlacesPage.Route, typeof(TripPlacesPage));
+            Routing.RegisterRoute(PremiumPage.Route, typeof(PremiumPage));
 
             Navigating += OnShellNavigating;
         }

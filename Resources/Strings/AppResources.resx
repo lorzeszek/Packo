@@ -300,9 +300,16 @@
   <data name="PlacesOpen" xml:space="preserve"><value>Explore places</value></data>
   <data name="PlacesSuggestions" xml:space="preserve"><value>Suggestions</value></data>
   <data name="PlacesSavedCount" xml:space="preserve"><value>Saved · {0}</value></data>
+  <data name="PlacesSuggestionsCount" xml:space="preserve"><value>Suggestions · {0}</value></data>
+  <data name="PlacesSort" xml:space="preserve"><value>Sort</value></data>
+  <data name="PlacesSortTitle" xml:space="preserve"><value>Sort saved places</value></data>
+  <data name="PlacesSortNotVisitedFirst" xml:space="preserve"><value>Not visited first</value></data>
+  <data name="PlacesSortVisitedFirst" xml:space="preserve"><value>Visited first</value></data>
+  <data name="PlacesSortNameAscending" xml:space="preserve"><value>Name: A–Z</value></data>
+  <data name="PlacesSortNameDescending" xml:space="preserve"><value>Name: Z–A</value></data>
   <data name="PlacesIntro" xml:space="preserve"><value>Find places from Google Maps for your destination. Places on your saved list are excluded from suggestions.</value></data>
   <data name="PlacesOffline" xml:space="preserve"><value>Finding places is only available online. You can view and edit saved places offline.</value></data>
-  <data name="PlacesLocalList" xml:space="preserve"><value>Your list on this device. Your labels and notes work offline; Google Maps information is available online.</value></data>
+  <data name="PlacesLocalList" xml:space="preserve"><value>Your list on this device. Google Maps names load online; your notes are available offline.</value></data>
   <data name="PlacesFind" xml:space="preserve"><value>Find suggestions</value></data>
   <data name="PlacesSave" xml:space="preserve"><value>Save</value></data>
   <data name="PlacesAlreadySaved" xml:space="preserve"><value>Saved</value></data>
@@ -315,10 +322,11 @@
   <data name="PlacesName" xml:space="preserve"><value>Place name</value></data>
   <data name="PlacesAddress" xml:space="preserve"><value>Address or town</value></data>
   <data name="PlacesNote" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="PlacesNotePlaceholder" xml:space="preserve"><value>Add a tip, a plan, or something to remember…</value></data>
   <data name="PlacesOptionalWebsite" xml:space="preserve"><value>Website (optional)</value></data>
   <data name="PlacesInvalidUrl" xml:space="preserve"><value>Enter a full address starting with https:// or http://.</value></data>
   <data name="PlacesWorking" xml:space="preserve"><value>Preparing places…</value></data>
-  <data name="PlacesSuggestionsEmpty" xml:space="preserve"><value>Tap “Find suggestions” to discover places for this trip.</value></data>
+  <data name="PlacesSuggestionsEmpty" xml:space="preserve"><value>Tap “Find suggestions” and discover interesting places to visit!</value></data>
   <data name="PlacesSavedEmpty" xml:space="preserve"><value>Your saved places will appear here. Choose a suggestion or add your own place.</value></data>
   <data name="PlacesNoMore" xml:space="preserve"><value>No suggestions outside your saved list were found. You can make the destination more specific or add your own place.</value></data>
   <data name="PlacesSearchFailed" xml:space="preserve"><value>Couldn’t prepare suggestions. Check your connection and try again.</value></data>
@@ -358,7 +366,13 @@
   <data name="PlacesNotFound" xml:space="preserve"><value>This place is no longer available in Google Maps.</value></data>
   <data name="PlacesNotConfigured" xml:space="preserve"><value>The places service is not ready yet. Please try again later.</value></data>
   <data name="PlacesSavedGoogle" xml:space="preserve"><value>Saved place</value></data>
+  <data name="PlacesLoadingSavedNames" xml:space="preserve"><value>Loading saved place names…</value></data>
+  <data name="PlacesReloadSavedNames" xml:space="preserve"><value>Load missing names</value></data>
+  <data name="PlacesSavedNamesFailed" xml:space="preserve"><value>Couldn’t load all saved place names. Try again.</value></data>
+  <data name="PlacesSavedNamesUnavailable" xml:space="preserve"><value>Some saved places are unavailable. Their notes and Maps links are still available.</value></data>
   <data name="PlacesPhotos" xml:space="preserve"><value>Photos</value></data>
+  <data name="PlacesPhotoPreview" xml:space="preserve"><value>Photo preview</value></data>
+  <data name="PlacesEnlargePhoto" xml:space="preserve"><value>Enlarge photo</value></data>
   <data name="PlacesMyNote" xml:space="preserve"><value>My note</value></data>
   <data name="PlacesOwnLabel" xml:space="preserve"><value>Your label (optional)</value></data>
   <data name="PlacesCloseDetails" xml:space="preserve"><value>Close</value></data>
@@ -379,4 +393,57 @@
   <data name="PlacesOpenGoogleMaps" xml:space="preserve"><value>Open this destination in Google Maps</value></data>
   <data name="PlacesNoPhotos" xml:space="preserve"><value>No photos are available for this place.</value></data>
   <data name="PlacesEditPlace" xml:space="preserve"><value>Edit place</value></data>
+  <data name="PremiumDemo" xml:space="preserve"><value>Demo</value></data>
+  <data name="PremiumActive" xml:space="preserve"><value>Premium active</value></data>
+  <data name="PremiumYourPlan" xml:space="preserve"><value>Your Premium</value></data>
+  <data name="PremiumIntro" xml:space="preserve"><value>Your access to place discovery, saved to your account.</value></data>
+  <data name="PremiumCheckAccess" xml:space="preserve"><value>Premium — access and limits</value></data>
+  <data name="PremiumSettingsIntro" xml:space="preserve"><value>Check your Demo or Premium access and the remaining place discovery allowance.</value></data>
+  <data name="PremiumValidUntil" xml:space="preserve"><value>Premium is available until {0}.</value></data>
+  <data name="PremiumDemoDescription" xml:space="preserve"><value>Try place discovery with a free Demo allowance.</value></data>
+  <data name="PremiumDemoOnce" xml:space="preserve"><value>The Demo allowance is provided once per account. Reinstalling the app does not renew it.</value></data>
+  <data name="PremiumLimitsRenew" xml:space="preserve"><value>The monthly allowance renews on {0} while Premium remains active.</value></data>
+  <data name="PremiumManualAccess" xml:space="preserve"><value>Access was granted for testing. It does not renew automatically and will not charge you.</value></data>
+  <data name="PremiumRemaining" xml:space="preserve"><value>{0} of {1} left</value></data>
+  <data name="PremiumSearches" xml:space="preserve"><value>Place searches</value></data>
+  <data name="PremiumPhotos" xml:space="preserve"><value>Photo previews</value></data>
+  <data name="PremiumWebsites" xml:space="preserve"><value>Website lookups</value></data>
+  <data name="PremiumSignIn" xml:space="preserve"><value>Sign in to check access for your account.</value></data>
+  <data name="PremiumOnline" xml:space="preserve"><value>Connect to the internet to check your access.</value></data>
+  <data name="PremiumUnavailable" xml:space="preserve"><value>Couldn’t check your access. Try again later.</value></data>
+  <data name="PremiumRefresh" xml:space="preserve"><value>Refresh access</value></data>
+  <data name="PremiumPlacesBenefit" xml:space="preserve"><value>More places to discover</value></data>
+  <data name="PremiumPlacesDescription" xml:space="preserve"><value>Premium provides a larger, monthly allowance for finding attractions, viewing photos and opening attraction websites.</value></data>
+  <data name="PremiumFreeFeatures" xml:space="preserve"><value>Your saved list, personal notes and manually added places remain available without Premium.</value></data>
+  <data name="PremiumPurchaseSoon" xml:space="preserve"><value>Monthly and annual subscriptions will be available when purchases launch. No purchase or automatic charge is available in this pilot.</value></data>
+  <data name="PlacesDemoExhausted" xml:space="preserve"><value>You’ve used the Demo allowance for this action. Discover more with Premium.</value></data>
+  <data name="PlacesPremiumLimit" xml:space="preserve"><value>You’ve used this part of your monthly Premium allowance. It renews at the start of the next month while Premium is active.</value></data>
+  <data name="PremiumAccessStatus" xml:space="preserve"><value>Your access</value></data>
+  <data name="PremiumTodayRemaining" xml:space="preserve"><value>Available today: {0}</value></data>
+  <data name="PremiumPilotDaily" xml:space="preserve"><value>The pilot also has a shared daily allowance. It renews on {0}.</value></data>
+  <data name="PremiumPleaseWait" xml:space="preserve"><value>Wait for the current account operation to finish, then refresh access.</value></data>
+  <data name="BuyPremium" xml:space="preserve"><value>Get Premium</value></data>
+  <data name="PlacesTagline" xml:space="preserve"><value>Your trip. New discoveries.</value></data>
+  <data name="PlacesBatchLoaded" xml:space="preserve"><value>Your suggestions are ready. Explore this selection without searching again.</value></data>
+  <data name="PlacesBatchEmpty" xml:space="preserve"><value>No places to show in this selection. Check your saved places or make the destination more specific.</value></data>
+  <data name="PremiumOfferSettingsIntro" xml:space="preserve"><value>More discoveries. More ways to make each trip your own.</value></data>
+  <data name="PremiumOfferTitle" xml:space="preserve"><value>Make more of every trip.</value></data>
+  <data name="PremiumOfferSubtitle" xml:space="preserve"><value>Discover places worth stopping for.</value></data>
+  <data name="PremiumBenefitPlaces" xml:space="preserve"><value>More attractions, photos and website previews</value></data>
+  <data name="PremiumBenefitThemes" xml:space="preserve"><value>Extra app themes</value></data>
+  <data name="PremiumBenefitNoAds" xml:space="preserve"><value>An ad-free experience</value></data>
+  <data name="PremiumComingLater" xml:space="preserve"><value>Planned</value></data>
+  <data name="PremiumMonthlyPlan" xml:space="preserve"><value>Monthly</value></data>
+  <data name="PremiumAnnualPlan" xml:space="preserve"><value>Annual</value></data>
+  <data name="PremiumPerMonth" xml:space="preserve"><value>per month</value></data>
+  <data name="PremiumPerYear" xml:space="preserve"><value>per year</value></data>
+  <data name="PremiumAnnualEquivalent" xml:space="preserve"><value>Just {0}/month</value></data>
+  <data name="PremiumAnnualComparison" xml:space="preserve"><value>Compared with {0} for 12 monthly payments.</value></data>
+  <data name="PremiumAnnualSavings" xml:space="preserve"><value>Save {0}% with annual billing</value></data>
+  <data name="PremiumMonthlyTotal" xml:space="preserve"><value>{0} per month</value></data>
+  <data name="PremiumAnnualTotal" xml:space="preserve"><value>{0} billed annually</value></data>
+  <data name="PremiumChoosePlan" xml:space="preserve"><value>Choose Premium</value></data>
+  <data name="PremiumOfferPreviewShort" xml:space="preserve"><value>Offer preview · purchases coming soon</value></data>
+  <data name="PremiumOfferPreview" xml:space="preserve"><value>This is an offer preview. Purchases will be available soon. You haven’t been charged.</value></data>
+  <data name="PremiumGooglePlayTerms" xml:space="preserve"><value>When purchases launch, payment will be through Google Play. The subscription renews automatically; cancel anytime in Google Play.</value></data>
 </root>

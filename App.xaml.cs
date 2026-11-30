@@ -20,6 +20,7 @@ namespace Packo
         private readonly ITripListPreloadService _tripListPreloadService;
         private readonly IWeatherPreloadService _weatherPreloadService;
         private readonly IDocumentPreloadService _documentPreloadService;
+        private readonly IPlaceNamesPreloadService _placeNamesPreloadService;
         private readonly ITripRepository _trips;
         private readonly IPackingItemRepository _packingItems;
         private readonly TripInvitationService _invitations;
@@ -35,6 +36,7 @@ namespace Packo
             ITripListPreloadService tripListPreloadService,
             IWeatherPreloadService weatherPreloadService,
             IDocumentPreloadService documentPreloadService,
+            IPlaceNamesPreloadService placeNamesPreloadService,
             ITripRepository trips,
             IPackingItemRepository packingItems,
             TripInvitationService invitations,
@@ -50,6 +52,8 @@ namespace Packo
             _tripListPreloadService = tripListPreloadService;
             _weatherPreloadService = weatherPreloadService;
             _documentPreloadService = documentPreloadService;
+            _placeNamesPreloadService = placeNamesPreloadService;
+            _placeNamesPreloadService.SetActive(false);
             _trips = trips;
             _packingItems = packingItems;
             _invitations = invitations;
@@ -69,6 +73,7 @@ namespace Packo
                 }));
             Connectivity.Current.ConnectivityChanged += (_, args) =>
             {
+                if (args.NetworkAccess != NetworkAccess.Internet) _placeNamesPreloadService.Cancel();
                 // Android can create App solely to run a reminder receiver. Its
                 // connectivity callback must not start account sync before UI startup.
                 if (_startupInitialized && args.NetworkAccess == NetworkAccess.Internet)
@@ -76,6 +81,7 @@ namespace Packo
                     {
                         await _invitations.ProcessPendingAsync();
                         await _reminders.RefreshSafeAsync();
+                        _ = _placeNamesPreloadService.PrefetchAsync();
                     });
             };
 
@@ -109,7 +115,9 @@ namespace Packo
                 {
                     await _invitations.ProcessPendingAsync();
                     await _reminderNavigation.ProcessPendingAsync();
+                    if (_startupInitialized) _ = _placeNamesPreloadService.PrefetchAsync();
                 }
+                else _placeNamesPreloadService.Cancel();
             });
         }
 
@@ -206,14 +214,17 @@ namespace Packo
         {
             var bootstrapPage = new StartupPage();
             var window = new Window(bootstrapPage);
-            window.Activated += (_, _) => { _invitations.SetWindowActive(true); _reminderNavigation.SetWindowActive(true); };
+            window.Activated += (_, _) => { _invitations.SetWindowActive(true); _reminderNavigation.SetWindowActive(true); _placeNamesPreloadService.SetActive(true); };
             window.Deactivated += (_, _) => { _invitations.SetWindowActive(false); _reminderNavigation.SetWindowActive(false); };
+            window.Stopped += (_, _) => _placeNamesPreloadService.SetActive(false);
             window.Resumed += async (_, _) =>
             {
+                _placeNamesPreloadService.SetActive(true);
                 if (!_startupInitialized)
                     return;
 
                 var recovered = await _sessionService.TryRecoverSessionAsync();
+                _ = _placeNamesPreloadService.PrefetchAsync();
                 _ = _reminders.RefreshSafeAsync();
                 WeakReferenceMessenger.Default.Send(new PackingSyncMessage(0));
                 if (!recovered)
@@ -228,6 +239,7 @@ namespace Packo
                 if (started)
                     return;
                 started = true;
+                _placeNamesPreloadService.SetActive(true);
                 await InitializeAndNavigateAsync(window, bootstrapPage);
             };
             bootstrapPage.RetryRequested += async (_, _) => await InitializeAndNavigateAsync(window, bootstrapPage);
@@ -276,6 +288,7 @@ namespace Packo
                 _ = ResumePendingChangesAsync();
                 _ = _weatherPreloadService.PrefetchAsync();
                 _ = _documentPreloadService.PrefetchAsync();
+                _ = _placeNamesPreloadService.PrefetchAsync();
                 _ = _reminders.RefreshSafeAsync();
             }
             catch (Exception ex)
@@ -308,6 +321,7 @@ namespace Packo
             {
                 System.Diagnostics.Debug.WriteLine(ex);
             }
+            finally { if (_startupInitialized) _ = _placeNamesPreloadService.PrefetchAsync(); }
         }
 
         private async Task InitializeStorageAndSessionAsync(StartupPage startupPage)

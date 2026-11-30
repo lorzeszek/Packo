@@ -22,8 +22,23 @@ public sealed class LocalTripPlacesRepository(SQLiteAsyncConnection db) : ITripP
         ChangeAsync(trip, state => state with
         {
             ContextKey = contextKey,
-            Suggestions = places.DistinctBy(x => x.Id).Take(8).ToList()
+            Suggestions = places.DistinctBy(x => x.Id).Take(20).ToList()
         });
+
+    public async Task<IReadOnlyList<string>> GetSavedGooglePlaceIdsAsync(string localUserId)
+    {
+        if (string.IsNullOrWhiteSpace(localUserId)) return [];
+        var rows = await db.QueryAsync<SQLiteTripPlaces>("""
+            SELECT p.* FROM SQLiteTripPlaces p
+            JOIN SQLiteTrip t ON t.LocalTripId = p.LocalTripId AND t.LocalUserId = p.LocalUserId
+            WHERE p.LocalUserId = ? AND t.IsInTrash = 0
+            ORDER BY CASE WHEN t.EndDate IS NULL OR t.EndDate >= ? THEN 0 ELSE 1 END,
+                t.IsActive DESC, t.StartDate IS NULL, t.StartDate
+            """, localUserId, DateTime.Today);
+        return rows.Select(row => JsonSerializer.Deserialize<TripPlacesState>(row.StateJson) ?? TripPlacesState.Empty)
+            .SelectMany(state => state.Saved.OrderBy(x => x.Visited))
+            .Where(x => x.Place.IsGoogle).Select(x => x.Place.Id).Distinct(StringComparer.Ordinal).ToArray();
+    }
 
     public Task<TripPlacesState> SaveAsync(TripDTO trip, TripPlace place) =>
         ChangeAsync(trip, state => state.Saved.Any(x => x.Place.Id == place.Id)
@@ -71,8 +86,10 @@ public sealed class LocalTripPlacesRepository(SQLiteAsyncConnection db) : ITripP
     private static TripPlacesState Read(SQLiteConnection connection, TripDTO trip)
     {
         var row = connection.Find<SQLiteTripPlaces>(Key(trip));
-        return row is null ? TripPlacesState.Empty
+        var state = row is null ? TripPlacesState.Empty
             : JsonSerializer.Deserialize<TripPlacesState>(row.StateJson) ?? TripPlacesState.Empty;
+        // Repair lists written by earlier builds before counting, editing or saving.
+        return state with { Saved = state.Saved.DistinctBy(x => x.Place.Id).ToList() };
     }
 
     private static string Key(TripDTO trip) => $"{trip.LocalUserId}:{trip.LocalTripId}";

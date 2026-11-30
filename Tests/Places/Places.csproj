@@ -9,6 +9,10 @@
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
     <Compile Include="../../Models/TripPlace.cs" Link="TripPlace.cs" />
+    <Compile Include="../../Models/AccountAccess.cs" Link="AccountAccess.cs" />
+    <Compile Include="../../Services/AccountAccessService.cs" Link="AccountAccessService.cs" />
+    <Compile Include="../../Services/Interfaces/IAccountAccessService.cs" Link="IAccountAccessService.cs" />
+    <Compile Include="../../ViewModels/PremiumViewModel.cs" Link="PremiumViewModel.cs" />
     <Compile Include="../../Models/DTO/TripDTO.cs" Link="TripDTO.cs" />
     <Compile Include="../../Models/Enums/TripType.cs" Link="TripType.cs" />
     <Compile Include="../../Models/Enums/CoverThemeType.cs" Link="CoverThemeType.cs" />
@@ -20,6 +24,10 @@
     <Compile Include="../../Services/Interfaces/IPlacesTransport.cs" Link="IPlacesTransport.cs" />
     <Compile Include="../../Services/PlacesApiException.cs" Link="PlacesApiException.cs" />
     <Compile Include="../../Services/PlaceSuggestionService.cs" Link="PlaceSuggestionService.cs" />
+    <Compile Include="../../Services/PlaceThumbnailLoader.cs" Link="PlaceThumbnailLoader.cs" />
+    <Compile Include="../../Services/TripPlacesSessionCache.cs" Link="TripPlacesSessionCache.cs" />
+    <Compile Include="../../Services/PlaceNamesPreloadService.cs" Link="PlaceNamesPreloadService.cs" />
+    <Compile Include="../../Services/Interfaces/IPlaceNamesPreloadService.cs" Link="IPlaceNamesPreloadService.cs" />
     <Compile Include="../../Services/LocalUserService.cs" Link="LocalUserService.cs" />
     <Compile Include="../../Services/Interfaces/ILocalUserService.cs" Link="ILocalUserService.cs" />
     <Compile Include="../../Models/SQLite/SQLiteUser.cs" Link="SQLiteUser.cs" />

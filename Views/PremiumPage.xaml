@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:Packo.Extensions"
+             xmlns:vm="clr-namespace:Packo.ViewModels"
+             x:Class="Packo.Views.PremiumPage" x:DataType="vm:PremiumViewModel"
+             Title="Premium"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+        </Style>
+        <Style x:Key="OfferMuted" TargetType="Label">
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+        </Style>
+        <Style x:Key="OfferCard" TargetType="Border">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}" />
+        </Style>
+        <Style x:Key="OfferIcon" TargetType="Label">
+            <Setter Property="FontFamily" Value="MaterialIcons" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PackoAccentLight}, Dark={StaticResource PackoAccentDark}}" />
+        </Style>
+    </ContentPage.Resources>
+    <ScrollView>
+        <VerticalStackLayout Padding="22,18,22,28" Spacing="16">
+            <VerticalStackLayout Spacing="7">
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="7">
+                    <Label Text="&#xE838;" Style="{StaticResource OfferIcon}" FontSize="21" />
+                    <Label Text="TravelSet Premium" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Label Text="{loc:Translate PremiumOfferTitle}" FontSize="27" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Label Text="{loc:Translate PremiumOfferSubtitle}" Style="{StaticResource OfferMuted}" FontSize="14" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Label Text="{Binding PlanLabel}" Style="{StaticResource OfferMuted}" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="&#xE5D5;" FontFamily="MaterialIcons" FontSize="22"
+                        Command="{Binding RefreshCommand}" SemanticProperties.Description="{loc:Translate PremiumRefresh}"
+                        AutomationId="RefreshPremiumAccessButton" WidthRequest="44" HeightRequest="44" Padding="0"
+                        CornerRadius="12" BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={StaticResource PackoAccentLight}, Dark={StaticResource PackoAccentDark}}" />
+            </Grid>
+            <ActivityIndicator IsRunning="{Binding IsWorking}" IsVisible="{Binding IsWorking}" Color="{StaticResource PackoAccentLight}" />
+            <Label Text="{Binding Message}" IsVisible="{Binding HasMessage}" Style="{StaticResource OfferMuted}" HorizontalTextAlignment="Center" />
+            <Border Style="{StaticResource OfferCard}">
+                <VerticalStackLayout Spacing="15">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Label Text="&#xE87A;" Style="{StaticResource OfferIcon}" />
+                        <Label Grid.Column="1" Text="{loc:Translate PremiumBenefitPlaces}" VerticalOptions="Center" FontAttributes="Bold" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Text="&#xE3B7;" Style="{StaticResource OfferIcon}" />
+                        <Label Grid.Column="1" Text="{loc:Translate PremiumBenefitThemes}" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="{loc:Translate PremiumComingLater}" Style="{StaticResource OfferMuted}" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Text="&#xE14B;" Style="{StaticResource OfferIcon}" />
+                        <Label Grid.Column="1" Text="{loc:Translate PremiumBenefitNoAds}" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="{loc:Translate PremiumComingLater}" Style="{StaticResource OfferMuted}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowOffer}">
+                <Border Style="{StaticResource OfferCard}" SemanticProperties.Description="{loc:Translate PremiumMonthlyPlan}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding MonthlySelected}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource PackoAccentLight}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectMonthlyCommand}" /></Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Text="&#xE836;" Style="{StaticResource OfferIcon}">
+                            <Label.Triggers><DataTrigger TargetType="Label" Binding="{Binding MonthlySelected}" Value="True"><Setter Property="Text" Value="&#xE837;" /></DataTrigger></Label.Triggers>
+                        </Label>
+                        <Label Grid.Column="1" Text="{loc:Translate PremiumMonthlyPlan}" FontAttributes="Bold" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="2" Spacing="0">
+                            <Label Text="{Binding MonthlyPriceText}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                            <Label Text="{loc:Translate PremiumPerMonth}" Style="{StaticResource OfferMuted}" HorizontalTextAlignment="End" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource OfferCard}" SemanticProperties.Description="{loc:Translate PremiumAnnualPlan}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding AnnualSelected}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource PackoAccentLight}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectAnnualCommand}" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8">
+                        <Border Padding="9,4" HorizontalOptions="Start" StrokeThickness="0" StrokeShape="RoundRectangle 9" BackgroundColor="{StaticResource PackoAccentLight}">
+                            <Label Text="{Binding SavingsText}" TextColor="White" FontAttributes="Bold" FontSize="11" />
+                        </Border>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Label Text="&#xE836;" Style="{StaticResource OfferIcon}">
+                                <Label.Triggers><DataTrigger TargetType="Label" Binding="{Binding AnnualSelected}" Value="True"><Setter Property="Text" Value="&#xE837;" /></DataTrigger></Label.Triggers>
+                            </Label>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="{loc:Translate PremiumAnnualPlan}" FontAttributes="Bold" />
+                                <Label Text="{Binding AnnualEquivalentText}" Style="{StaticResource OfferMuted}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" Spacing="0" VerticalOptions="Center">
+                                <Label Text="{Binding AnnualPriceText}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                                <Label Text="{loc:Translate PremiumPerYear}" Style="{StaticResource OfferMuted}" HorizontalTextAlignment="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="{Binding AnnualComparisonText}" Style="{StaticResource OfferMuted}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button Text="{loc:Translate PremiumChoosePlan}" Clicked="OnChoosePremiumClicked" AutomationId="ChoosePremiumPlanButton"
+                        HeightRequest="52" CornerRadius="16" FontAttributes="Bold" FontSize="16"
+                        BackgroundColor="{StaticResource PackoAccentLight}" TextColor="White" />
+                <Label Text="{Binding SelectedPriceText}" FontSize="13" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Label Text="{loc:Translate PremiumOfferPreviewShort}" Style="{StaticResource OfferMuted}" HorizontalTextAlignment="Center" />
+                <Label Text="{loc:Translate PremiumGooglePlayTerms}" Style="{StaticResource OfferMuted}" FontSize="11" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

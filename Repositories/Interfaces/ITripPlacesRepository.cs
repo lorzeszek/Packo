@@ -6,6 +6,7 @@ namespace Packo.Repositories.Interfaces;
 public interface ITripPlacesRepository
 {
     Task<TripPlacesState> LoadAsync(TripDTO trip);
+    Task<IReadOnlyList<string>> GetSavedGooglePlaceIdsAsync(string localUserId) => Task.FromResult<IReadOnlyList<string>>([]);
     Task<TripPlacesState> ReplaceSuggestionsAsync(TripDTO trip, string contextKey, IReadOnlyList<TripPlace> places);
     Task<TripPlacesState> SaveAsync(TripDTO trip, TripPlace place);
     Task<TripPlacesState> RemoveAsync(TripDTO trip, string placeId);

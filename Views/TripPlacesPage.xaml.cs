@@ -12,15 +12,19 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
     public const string Route = "TripPlaces";
     private readonly TripPlacesViewModel _viewModel;
     private readonly IPlaceSuggestionService _places;
+    private readonly IPlaceNamesPreloadService _namesPreload;
     private TripDTO? _trip;
-    private bool _active, _adding, _showingMessage, _opening;
+    private readonly HashSet<VisualElement> _placeCards = [];
+    private CancellationTokenSource? _thumbnailLayoutRequest;
+    private bool _active, _adding, _showingMessage, _opening, _preservePlacesOnReturn;
     private static LocalizationResourceManager Strings => LocalizationResourceManager.Instance;
 
-    public TripPlacesPage(TripPlacesViewModel viewModel, IPlaceSuggestionService places)
+    public TripPlacesPage(TripPlacesViewModel viewModel, IPlaceSuggestionService places, IPlaceNamesPreloadService namesPreload)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
         _places = places;
+        _namesPreload = namesPreload;
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -36,6 +40,13 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
         _viewModel.Activate();
         Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
         _viewModel.SetOnline(Connectivity.Current.NetworkAccess == NetworkAccess.Internet);
+        if (_preservePlacesOnReturn && _viewModel.CanEdit)
+        {
+            _preservePlacesOnReturn = false;
+            await _viewModel.RestoreSavedNamesAsync();
+            return;
+        }
+        _preservePlacesOnReturn = false;
         if (_trip is not null) await _viewModel.LoadAsync(_trip);
     }
 
@@ -44,12 +55,18 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
         if (_adding || _showingMessage) { base.OnDisappearing(); return; }
         Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
         _viewModel.Deactivate();
+        _thumbnailLayoutRequest?.Cancel();
         _active = false;
         base.OnDisappearing();
     }
 
     private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e) =>
-        MainThread.BeginInvokeOnMainThread(() => _viewModel.SetOnline(e.NetworkAccess == NetworkAccess.Internet));
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            if (!_active) return;
+            _viewModel.SetOnline(e.NetworkAccess == NetworkAccess.Internet);
+            if (e.NetworkAccess == NetworkAccess.Internet) await _viewModel.RestoreSavedNamesAsync();
+        });
 
     private async void OnAddManualClicked(object? sender, EventArgs e)
     {
@@ -61,6 +78,14 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
             if (place is not null) await _viewModel.AddManualAsync(place);
         }
         finally { _adding = false; }
+    }
+
+    private async void OnPremiumClicked(object? sender, EventArgs e)
+    {
+        if (_adding || _viewModel.IsWorking || _preservePlacesOnReturn) return;
+        _preservePlacesOnReturn = true;
+        try { await Shell.Current.GoToAsync(PremiumPage.Route); }
+        catch { _preservePlacesOnReturn = false; await ShowMessageAsync("PremiumUnavailable"); }
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
@@ -100,6 +125,22 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
         if ((sender as BindableObject)?.BindingContext is TripPlaceCardViewModel card
             && _viewModel.VisitCommand.CanExecute(card)) await _viewModel.VisitCommand.ExecuteAsync(card);
     }
+
+    private async void OnSortClicked(object? sender, EventArgs e)
+    {
+        if (_adding || !_viewModel.CanEdit) return;
+        _adding = true;
+        try
+        {
+            var modes = Enum.GetValues<SavedPlacesSort>();
+            var options = modes.Select(mode => (mode == _viewModel.Sort ? "✓  " : "")
+                + Strings["PlacesSort" + mode]).ToArray();
+            var selection = await OptionsPopup.ChooseAsync(Strings["PlacesSortTitle"], options);
+            var index = Array.IndexOf(options, selection);
+            if (index >= 0 && _viewModel.CanEdit) _viewModel.Sort = modes[index];
+        }
+        finally { _adding = false; }
+    }
     private async void OnMapClicked(object? sender, EventArgs e) => await OpenAsync(sender, place => place.MapUri);
     private async void OnWebsiteClicked(object? sender, EventArgs e)
     {
@@ -123,17 +164,84 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
     }
     private async void OnSourceClicked(object? sender, EventArgs e) => await OpenAsync(sender, place => TripPlace.WebUri(place.SourceUrl));
 
-    private async void OnDetailsClicked(object? sender, EventArgs e)
+    private async void OnThumbnailTapped(object? sender, TappedEventArgs e)
     {
-        if (_adding || (sender as BindableObject)?.BindingContext is not TripPlaceCardViewModel card) return;
-        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet) { await ShowMessageAsync("PlacesLinksOnline"); return; }
+        if (_adding || (sender as BindableObject)?.BindingContext is not TripPlaceCardViewModel { Thumbnail: { } preview } card) return;
         _adding = true;
+        _viewModel.SuspendThumbnails();
         try
         {
-            var place = await TripPlaceDetailsPopup.ShowAsync(this, card.Place, _places);
-            if (place is not null) _viewModel.RememberDetails(place);
+            await TripPlaceDetailsPopup.ShowAsync(this, card.Place, preview);
         }
-        finally { _adding = false; }
+        finally
+        {
+            _adding = false;
+            QueueVisibleThumbnails();
+        }
+    }
+
+    private void OnPlaceCardLoaded(object? sender, EventArgs e)
+    {
+        if (sender is VisualElement card) _placeCards.Add(card);
+        QueueVisibleThumbnails();
+    }
+
+    private void OnPlaceCardUnloaded(object? sender, EventArgs e)
+    {
+        if (sender is VisualElement card) _placeCards.Remove(card);
+        QueueVisibleThumbnails();
+    }
+
+    private void OnPlaceCardLayoutChanged(object? sender, EventArgs e) => QueueVisibleThumbnails();
+    private void OnPlaceListSizeChanged(object? sender, EventArgs e) => QueueVisibleThumbnails();
+    private void OnPlaceListScrolled(object? sender, ItemsViewScrolledEventArgs e)
+    {
+        // Clear queued work immediately, then wait briefly for scrolling to settle.
+        _viewModel.SetVisibleThumbnails([]);
+        QueueVisibleThumbnails();
+    }
+
+    private async void QueueVisibleThumbnails()
+    {
+        _thumbnailLayoutRequest?.Cancel();
+        if (!_active || _adding) return;
+        using var request = new CancellationTokenSource();
+        _thumbnailLayoutRequest = request;
+        try
+        {
+            await Task.Delay(180, request.Token);
+            if (!_active || _adding) return;
+            _viewModel.SetVisibleThumbnails(_placeCards.Where(IsVisibleInPlaceList)
+                .Select(x => x.BindingContext).OfType<TripPlaceCardViewModel>());
+        }
+        catch (OperationCanceledException) { }
+        finally { if (ReferenceEquals(_thumbnailLayoutRequest, request)) _thumbnailLayoutRequest = null; }
+    }
+
+    private bool IsVisibleInPlaceList(VisualElement card)
+    {
+#if ANDROID
+        if (card.Handler?.PlatformView is not Android.Views.View nativeCard
+            || PlaceList.Handler?.PlatformView is not Android.Views.View nativeList) return false;
+        using var cardBounds = new Android.Graphics.Rect();
+        using var listBounds = new Android.Graphics.Rect();
+        return nativeCard.IsShown && nativeCard.GetGlobalVisibleRect(cardBounds)
+            && nativeList.GetGlobalVisibleRect(listBounds) && Android.Graphics.Rect.Intersects(cardBounds, listBounds);
+#elif WINDOWS
+        if (card.Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement nativeCard
+            || PlaceList.Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement nativeList
+            || !nativeCard.IsLoaded || nativeCard.ActualHeight <= 0) return false;
+        try
+        {
+            var bounds = nativeCard.TransformToVisual(nativeList).TransformBounds(
+                new Windows.Foundation.Rect(0, 0, nativeCard.ActualWidth, nativeCard.ActualHeight));
+            return bounds.Bottom > 0 && bounds.Top < nativeList.ActualHeight
+                && bounds.Right > 0 && bounds.Left < nativeList.ActualWidth;
+        }
+        catch (ArgumentException) { return false; }
+#else
+        return false;
+#endif
     }
 
     private async void OnEditPlaceClicked(object? sender, EventArgs e)
@@ -182,6 +290,7 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
 
     private async Task ShowMessageAsync(string key)
     {
+        if (key == "PlacesDemoExhausted") _viewModel.NotifyDemoExhausted();
         _showingMessage = true;
         try { await ConfirmPopup.ShowMessageAsync(Strings["PlacesTitle"], Strings[key]); }
         finally { _showingMessage = false; }

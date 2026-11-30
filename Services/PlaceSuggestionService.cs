@@ -22,13 +22,31 @@ public sealed class PlaceSuggestionService(IPlacesTransport transport) : IPlaceS
         using var document = await PostAsync(new { action = "search", destination = trip.Destination,
             language = language == "pl" ? "pl" : "en", excludedIds = excludedIds.Where(x => x.StartsWith("google:", StringComparison.Ordinal)).Take(200) }, token);
         return document.RootElement.GetProperty("places").Deserialize<List<TripPlace>>(Json)
-            ?.Where(x => x.IsGoogle && !string.IsNullOrWhiteSpace(x.Name)).DistinctBy(x => x.Id).Take(8).ToList() ?? [];
+            ?.Where(x => x.IsGoogle && !string.IsNullOrWhiteSpace(x.Name)).DistinctBy(x => x.Id).Take(20).ToList() ?? [];
     }
 
     public async Task<TripPlaceDetails> GetDetailsAsync(string placeId, string language, CancellationToken token)
     {
-        using var document = await PostAsync(new { action = "details", placeId, language = language == "pl" ? "pl" : "en" }, token);
+        using var document = await PostDetailsAsync(new { action = "details", placeId, language = language == "pl" ? "pl" : "en" }, token);
         return document.RootElement.Deserialize<TripPlaceDetails>(Json) ?? throw new JsonException("Missing place details.");
+    }
+
+    public async Task<TripPlace?> GetSummaryAsync(string placeId, string language, CancellationToken token)
+    {
+        using var document = await PostDetailsAsync(new { action = "summary", placeId, language = language == "pl" ? "pl" : "en" }, token);
+        var place = document.RootElement.GetProperty("place").Deserialize<TripPlace>(Json);
+        return place?.Id == placeId && !string.IsNullOrWhiteSpace(place.Name) ? place : throw new JsonException("Invalid saved place name.");
+    }
+
+    private async Task<JsonDocument> PostDetailsAsync(object body, CancellationToken token)
+    {
+        try { return await PostAsync(body, token); }
+        catch (PlacesApiException ex) when (ex.Code == "request_too_soon")
+        {
+            // A rejected cooldown does not debit usage or reach Google.
+            await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(2), token);
+            return await PostAsync(body, token);
+        }
     }
 
     public async Task<Uri?> GetWebsiteAsync(string placeId, CancellationToken token)
@@ -38,6 +56,19 @@ public sealed class PlaceSuggestionService(IPlacesTransport transport) : IPlaceS
     }
 
     public async Task<byte[]?> GetPhotoAsync(string photoReference, CancellationToken token)
+    {
+        try { return await FetchPhotoAsync(photoReference, token); }
+        catch (PlacesApiException ex) when (ex.Code == "request_too_soon")
+        {
+            // Sequential visible thumbnails can reach the per-action cooldown.
+            // This rejection happens before quota is debited or Google is called.
+            // Retry it once; real quota and upstream failures are never retried.
+            await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(2), token);
+            return await FetchPhotoAsync(photoReference, token);
+        }
+    }
+
+    private async Task<byte[]?> FetchPhotoAsync(string photoReference, CancellationToken token)
     {
         using var response = await transport.SendAsync(new { action = "photo", photoReference }, token);
         await CheckAsync(response, token);
@@ -71,6 +102,10 @@ public sealed class PlaceSuggestionService(IPlacesTransport transport) : IPlaceS
                 code = value.GetString() ?? code;
         }
         catch (JsonException) { }
-        throw new PlacesApiException(code);
+        var retryAfter = response.Headers.RetryAfter?.Delta;
+        if (retryAfter is null && response.Headers.RetryAfter?.Date is { } retryDate)
+            retryAfter = retryDate - DateTimeOffset.UtcNow;
+        if (retryAfter is { } delay) retryAfter = TimeSpan.FromSeconds(Math.Clamp(delay.TotalSeconds, 0, 10));
+        throw new PlacesApiException(code, retryAfter);
     }
 }

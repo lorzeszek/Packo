@@ -237,7 +237,7 @@ try
     var oldResponse = new TaskCompletionSource<IReadOnlyList<TripWithStats>>(TaskCreationOptions.RunContinuationsAsynchronously);
     var statsRepository = new Trips();
     statsRepository.StatsSource = () => oldResponse.Task;
-    var preload = new TripListPreloadService(statsRepository);
+    var preload = new TripListPreloadService(statsRepository, new NoPlaceNamesPreloadService());
     var oldLoad = preload.GetTripsAsync();
     statsRepository.StatsSource = () => Task.FromResult<IReadOnlyList<TripWithStats>>([new(progressTrip, "0 / 27")]);
     WeakReferenceMessenger.Default.Send(new TripDataChangedMessage());
@@ -261,7 +261,7 @@ static async Task VerifyStartupTripPreloadAsync()
     {
         StatsSource = () => { requests++; return response.Task; }
     };
-    var preload = new TripListPreloadService(repository);
+    var preload = new TripListPreloadService(repository, new NoPlaceNamesPreloadService());
     var startup = preload.GetTripsAsync();
     var home = preload.GetTripsAsync();
     var trips = preload.GetTripsAsync();

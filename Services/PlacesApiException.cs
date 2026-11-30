@@ -1,12 +1,15 @@
 namespace Packo.Services;
 
-public sealed class PlacesApiException(string code) : Exception(code)
+public sealed class PlacesApiException(string code, TimeSpan? retryAfter = null) : Exception(code)
 {
     public string Code { get; } = code;
+    public TimeSpan? RetryAfter { get; } = retryAfter;
     public string ResourceKey => Code switch
     {
         "sign_in_required" => "PlacesSignInRequired",
         "quota_exceeded" => "PlacesQuotaExceeded",
+        "demo_exhausted" => "PlacesDemoExhausted",
+        "premium_limit" => "PlacesPremiumLimit",
         "request_too_soon" => "PlacesRequestTooSoon",
         "search_daily_limit" => "PlacesSearchDailyLimit",
         "details_daily_limit" => "PlacesDetailsDailyLimit",

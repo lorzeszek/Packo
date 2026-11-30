@@ -14,15 +14,16 @@ public partial class TripPlaceEditorPopup : Popup<TripPlace>
         InitializeComponent();
         PopupCard.WidthRequest = PopupCardSizing.GetWidth(page);
         PopupCard.MaximumHeightRequest = Math.Max(280, page.Height * 0.85);
+        PopupCard.HeightRequest = Math.Min(place?.IsGoogle == true ? 400 : 640, PopupCard.MaximumHeightRequest);
         AddressEntry.Text = destination;
         if (place?.IsGoogle == true)
         {
             TitleLabel.Text = LocalizationResourceManager.Instance["PlacesMyNote"];
-            NameCaption.Text = LocalizationResourceManager.Instance["PlacesOwnLabel"];
-            NameEntry.Placeholder = LocalizationResourceManager.Instance["PlacesOwnLabel"];
-            NameEntry.Text = place.UserLabel;
+            PlaceNameLabel.Text = !string.IsNullOrWhiteSpace(place.Name) ? place.Name
+                : !string.IsNullOrWhiteSpace(place.UserLabel) ? place.UserLabel : LocalizationResourceManager.Instance["PlacesSavedGoogle"];
+            PlaceNameLabel.IsVisible = NoteForm.IsVisible = true;
+            ManualForm.IsVisible = false;
             NoteEditor.Text = place.UserNote;
-            AddressCaption.IsVisible = AddressEntry.IsVisible = WebsiteCaption.IsVisible = WebsiteEntry.IsVisible = false;
             SaveButton.IsEnabled = true;
         }
         else if (place is not null)
@@ -30,7 +31,7 @@ public partial class TripPlaceEditorPopup : Popup<TripPlace>
             TitleLabel.Text = LocalizationResourceManager.Instance["PlacesEditPlace"];
             NameEntry.Text = place.Name;
             AddressEntry.Text = place.LocationText;
-            NoteEditor.Text = string.IsNullOrWhiteSpace(place.UserNote) ? place.Description : place.UserNote;
+            ManualNoteEditor.Text = string.IsNullOrWhiteSpace(place.UserNote) ? place.Description : place.UserNote;
             WebsiteEntry.Text = place.WebsiteUrl;
         }
     }
@@ -65,14 +66,15 @@ public partial class TripPlaceEditorPopup : Popup<TripPlace>
         IsEnabled = false;
         if (_place?.IsGoogle == true)
         {
-            await CloseAsync(_place with { UserLabel = NameEntry.Text?.Trim() ?? "", UserNote = NoteEditor.Text?.Trim() ?? "" });
+            NoteEditor.Unfocus();
+            await CloseAsync(_place with { UserNote = NoteEditor.Text?.Trim() ?? "" });
             return;
         }
         var place = _place ?? new TripPlace { Id = "manual:" + Guid.NewGuid().ToString("N"), Category = "manual" };
         await CloseAsync(place with
         {
             Name = NameEntry.Text.Trim(), UserLabel = string.Empty, UserNote = string.Empty,
-            LocationText = AddressEntry.Text?.Trim() ?? string.Empty, Description = NoteEditor.Text?.Trim() ?? string.Empty,
+            LocationText = AddressEntry.Text?.Trim() ?? string.Empty, Description = ManualNoteEditor.Text?.Trim() ?? string.Empty,
             WebsiteUrl = TripPlace.WebUri(WebsiteEntry.Text?.Trim())?.AbsoluteUri
         });
     }
@@ -81,6 +83,7 @@ public partial class TripPlaceEditorPopup : Popup<TripPlace>
     {
         if (!IsEnabled) return;
         IsEnabled = false;
+        NoteEditor.Unfocus(); ManualNoteEditor.Unfocus();
         await CloseAsync(null!);
     }
 }

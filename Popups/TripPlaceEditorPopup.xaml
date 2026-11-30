@@ -7,27 +7,49 @@
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     Padding="0" CanBeDismissedByTappingOutsideOfPopup="False">
     <Border x:Name="PopupCard" Style="{StaticResource PackoPopupCardStyle}">
-        <ScrollView>
-            <VerticalStackLayout Spacing="12">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
+            <VerticalStackLayout Spacing="7">
                 <Label x:Name="TitleLabel" Text="{loc:Translate PlacesAddManual}" Style="{StaticResource PackoPopupTitleStyle}" />
-                <Label x:Name="NameCaption" Text="{loc:Translate PlacesName}" Style="{StaticResource PackoFieldCaptionStyle}" />
-                <Entry x:Name="NameEntry" MaxLength="120" TextChanged="OnInputChanged"
-                       Placeholder="{loc:Translate PlacesName}" MinimumHeightRequest="48" />
-                <Label x:Name="AddressCaption" Text="{loc:Translate PlacesAddress}" Style="{StaticResource PackoFieldCaptionStyle}" />
-                <Entry x:Name="AddressEntry" MaxLength="250" MinimumHeightRequest="48" Placeholder="{loc:Translate PlacesAddress}" />
-                <Label Text="{loc:Translate PlacesNote}" Style="{StaticResource PackoFieldCaptionStyle}" />
-                <Editor x:Name="NoteEditor" MaxLength="500" HeightRequest="80" AutoSize="TextChanges" />
-                <Label x:Name="WebsiteCaption" Text="{loc:Translate PlacesOptionalWebsite}" Style="{StaticResource PackoFieldCaptionStyle}" />
-                <Entry x:Name="WebsiteEntry" Keyboard="Url" MaxLength="2000" TextChanged="OnInputChanged"
-                       Placeholder="https://" MinimumHeightRequest="48" />
-                <Label x:Name="UrlError" Text="{loc:Translate PlacesInvalidUrl}" IsVisible="False" FontSize="12"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                    <Button Text="{loc:Translate Cancel}" Clicked="OnCancelClicked" Style="{StaticResource PackoPopupSecondaryButtonStyle}" />
-                    <Button x:Name="SaveButton" Grid.Column="1" Text="{loc:Translate PlacesSave}" Clicked="OnSaveClicked"
-                            IsEnabled="False" Style="{StaticResource PackoPopupPrimaryButtonStyle}" />
-                </Grid>
+                <Label x:Name="PlaceNameLabel" IsVisible="False" FontSize="15" MaxLines="2" LineBreakMode="TailTruncation"
+                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
             </VerticalStackLayout>
-        </ScrollView>
+            <Grid x:Name="NoteForm" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="8">
+                <Label Text="{loc:Translate PlacesNote}" Style="{StaticResource PackoFieldCaptionStyle}" />
+                <Border Grid.Row="1" Padding="10,8" StrokeThickness="1" StrokeShape="RoundRectangle 14"
+                        Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoControlBorderDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoWhite}, Dark={StaticResource PackoInsetSurfaceDeepDark}}">
+                    <Editor x:Name="NoteEditor" AutomationId="PlaceNoteEditor" MaxLength="500" AutoSize="Disabled"
+                            MinimumHeightRequest="100" VerticalOptions="Fill" VerticalTextAlignment="Start"
+                            Placeholder="{loc:Translate PlacesNotePlaceholder}" BackgroundColor="Transparent" />
+                </Border>
+            </Grid>
+            <ScrollView x:Name="ManualForm" Grid.Row="1">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{loc:Translate PlacesName}" Style="{StaticResource PackoFieldCaptionStyle}" />
+                    <Entry x:Name="NameEntry" MaxLength="120" TextChanged="OnInputChanged"
+                           Placeholder="{loc:Translate PlacesName}" MinimumHeightRequest="48" />
+                    <Label Text="{loc:Translate PlacesAddress}" Style="{StaticResource PackoFieldCaptionStyle}" />
+                    <Entry x:Name="AddressEntry" MaxLength="250" MinimumHeightRequest="48" Placeholder="{loc:Translate PlacesAddress}" />
+                    <Label Text="{loc:Translate PlacesNote}" Style="{StaticResource PackoFieldCaptionStyle}" />
+                    <Border Padding="10,8" StrokeThickness="1" StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoControlBorderDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource PackoWhite}, Dark={StaticResource PackoInsetSurfaceDeepDark}}">
+                        <Editor x:Name="ManualNoteEditor" AutomationId="ManualPlaceNoteEditor" MaxLength="500"
+                                HeightRequest="140" AutoSize="Disabled" VerticalTextAlignment="Start"
+                                Placeholder="{loc:Translate PlacesNotePlaceholder}" BackgroundColor="Transparent" />
+                    </Border>
+                    <Label Text="{loc:Translate PlacesOptionalWebsite}" Style="{StaticResource PackoFieldCaptionStyle}" />
+                    <Entry x:Name="WebsiteEntry" Keyboard="Url" MaxLength="2000" TextChanged="OnInputChanged"
+                           Placeholder="https://" MinimumHeightRequest="48" />
+                    <Label x:Name="UrlError" Text="{loc:Translate PlacesInvalidUrl}" IsVisible="False" FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                </VerticalStackLayout>
+            </ScrollView>
+            <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="{loc:Translate Cancel}" Clicked="OnCancelClicked" Style="{StaticResource PackoPopupSecondaryButtonStyle}" />
+                <Button x:Name="SaveButton" Grid.Column="1" Text="{loc:Translate PlacesSave}" Clicked="OnSaveClicked"
+                        IsEnabled="False" Style="{StaticResource PackoPopupPrimaryButtonStyle}" />
+            </Grid>
+        </Grid>
     </Border>
 </toolkit:Popup>

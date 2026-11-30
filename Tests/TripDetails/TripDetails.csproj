@@ -19,6 +19,8 @@
     <Compile Include="../../Models/SQLite/SQLitePackingList.cs" Link="SQLitePackingList.cs" />
     <Compile Include="../../Messages/PackingSyncMessage.cs" Link="PackingSyncMessage.cs" />
     <Compile Include="../../Services/TripListPreloadService.cs" Link="TripListPreloadService.cs" />
+    <Compile Include="../../Services/Interfaces/IPlaceNamesPreloadService.cs" Link="IPlaceNamesPreloadService.cs" />
+    <Compile Include="../Shared/NoPlaceNamesPreloadService.cs" Link="NoPlaceNamesPreloadService.cs" />
     <Compile Include="../../Models/SQLite/SQLiteTrip.cs" Link="SQLiteTrip.cs" />
     <Compile Include="../../Models/SQLite/SQLitePackingItem.cs" Link="SQLitePackingItem.cs" />
     <Compile Include="../../Models/SQLite/SQLiteTripDocument.cs" Link="SQLiteTripDocument.cs" />

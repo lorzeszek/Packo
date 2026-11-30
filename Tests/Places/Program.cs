@@ -37,7 +37,7 @@ try
     var repository = new LocalTripPlacesRepository(db);
     var session = new Session();
     var finder = new Finder();
-    var vm = new TripPlacesViewModel(repository, finder, session);
+    var vm = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
     vm.Activate();
     await vm.LoadAsync(trip);
     Check(finder.Requests == 0 && vm.Items.Count == 0, "Opening a trip never generates places automatically");
@@ -48,8 +48,9 @@ try
     vm.SetOnline(true);
     await vm.FindCommand.ExecuteAsync(null);
     Check(finder.Requests == 1 && vm.Items.Count == 1, "An explicit online request loads suggestions");
-    await vm.SaveCommand.ExecuteAsync(vm.Items[0]);
-    await vm.SaveCommand.ExecuteAsync(vm.Items[0]);
+    var firstSuggestion = vm.Items[0];
+    await vm.SaveCommand.ExecuteAsync(firstSuggestion);
+    await vm.SaveCommand.ExecuteAsync(firstSuggestion);
     Check((await repository.LoadAsync(trip)).Saved.Count == 1, "Repeated saves cannot duplicate a place");
     Check((await repository.LoadAsync(otherTrip)).Saved.Count == 0,
         "A trip's saved places never appear in another trip");
@@ -65,10 +66,10 @@ try
     await db.CloseAsync();
     db = new SQLiteAsyncConnection(path);
     repository = new LocalTripPlacesRepository(db);
-    var restarted = new TripPlacesViewModel(repository, finder, session);
+    var restarted = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
     restarted.SetOnline(false);
     await restarted.LoadAsync(trip);
-    Check(restarted.ShowSaved && restarted.Items.Count == 2 && restarted.Items[0].IsVisited && finder.Requests == 1,
+    Check(restarted.ShowSaved && restarted.Items.Count == 2 && restarted.Items.Single(x => x.Place.Id == firstSuggestion.Place.Id).IsVisited && finder.Requests == 1,
         "Saved places, descriptions, links and visited status survive a restart offline");
     await restarted.RemoveCommand.ExecuteAsync(restarted.Items[1]);
     Check((await repository.LoadAsync(trip)).Saved.Count == 1, "Removing a saved place works offline");
@@ -78,7 +79,7 @@ try
     Check(restarted.Items.Count == 0 && (await repository.LoadAsync(trip)).Saved.Count == 1,
         "Changing destination invalidates suggestions without deleting saved places");
     var suspended = new Finder { Block = true };
-    var cancelled = new TripPlacesViewModel(repository, suspended, session);
+    var cancelled = new TripPlacesViewModel(repository, suspended, session, new TripPlacesSessionCache(session));
     await cancelled.LoadAsync(trip);
     cancelled.SetOnline(true);
     var running = cancelled.FindCommand.ExecuteAsync(null);
@@ -97,7 +98,7 @@ try
     session.ChangeAccount("alice");
     vm.Deactivate();
     var pausedRepository = new PausedRepository(repository);
-    var paused = new TripPlacesViewModel(pausedRepository, finder, session);
+    var paused = new TripPlacesViewModel(pausedRepository, finder, session, new TripPlacesSessionCache(session));
     paused.Activate();
     await paused.LoadAsync(trip);
     paused.SetOnline(true);
@@ -133,7 +134,7 @@ try
     await repository.SaveAsync(bobTrip, new TripPlace { Id = "manual:bob", Name = "Bob's place" });
     await repository.SaveAsync(otherTrip, new TripPlace { Id = "manual:clear", Name = "Clear me", UserNote = "A local note" });
     var beforeClear = await repository.LoadAsync(otherTrip);
-    var clearView = new TripPlacesViewModel(repository, finder, session);
+    var clearView = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
     await clearView.LoadAsync(otherTrip);
     clearView.SetOnline(false);
     Check(clearView.CanClearSaved && clearView.SavedCount == 2,
@@ -149,13 +150,19 @@ try
         && (await repository.LoadAsync(trip)).Saved.Count == 1
         && (await repository.LoadAsync(bobTrip)).Saved.Count == 1,
         "Clearing one list preserves suggestions, other trips and other accounts");
-    var clearedRestart = new TripPlacesViewModel(new LocalTripPlacesRepository(db), finder, session);
+    var clearedRestart = new TripPlacesViewModel(new LocalTripPlacesRepository(db), finder, session, new TripPlacesSessionCache(session));
     await clearedRestart.LoadAsync(otherTrip);
     await clearedRestart.ClearSavedAsync();
     Check(clearedRestart.SavedCount == 0 && !clearedRestart.CanClearSaved,
         "An empty saved list remains empty on reload and cannot be cleared again");
 
     await HistoryEditingChecks.RunAsync(db, repository, Check);
+    await PremiumChecks.RunAsync(Check);
+    await BatchSearchChecks.RunAsync(db, repository, Check);
+    await SessionUiChecks.RunAsync(db, repository, Check);
+    await ThumbnailChecks.RunAsync(db, repository, Check);
+    await SavedNamesChecks.RunAsync(db, repository, Check);
+    await NamesPreloadChecks.RunAsync(db, repository, Check);
 
     await db.CreateTableAsync<SQLiteUser>();
     await db.InsertAsync(new SQLiteUser { LocalUserId = "guest" });

@@ -37,7 +37,7 @@ internal static class CompletedTripChecks
         Check(otherDeviceTrip?.RemoteTripId == completed.RemoteTripId && otherDeviceTrip.EndDate == completed.EndDate,
             "Refreshing the schedule for AI uses the cloud trip ID even when local identities differ");
 
-        var preload = new TripListPreloadService(remote);
+        var preload = new TripListPreloadService(remote, new NoPlaceNamesPreloadService());
         var details = new Details(preload);
         await details.SelectAsync(selected);
         await details.OnAppearingAsync();

@@ -2,112 +2,61 @@ using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
 using Packo.Models;
 using Packo.Services;
-using Packo.Services.Interfaces;
 
 namespace Packo.Popups;
 
-public partial class TripPlaceDetailsPopup : Popup<TripPlace>
+public partial class TripPlaceDetailsPopup : Popup
 {
-    private readonly IPlaceSuggestionService _service;
-    private readonly CancellationTokenSource _request = new(TimeSpan.FromSeconds(50));
-    private TripPlace _place;
-    private bool _closing, _loadStarted;
+    private readonly TripPlace _place;
+    private bool _closing;
     private static LocalizationResourceManager Strings => LocalizationResourceManager.Instance;
 
-    private TripPlaceDetailsPopup(Page page, TripPlace place, IPlaceSuggestionService service)
+    private TripPlaceDetailsPopup(Page page, TripPlace place, TripPlacePhotoPreview preview)
     {
         InitializeComponent();
         _place = place;
-        _service = service;
-        PopupCard.WidthRequest = PopupCardSizing.GetWidth(page);
+        PopupCard.WidthRequest = Math.Min(640, Math.Max(240, page.Width - 40));
+        PopupCard.MaximumWidthRequest = 640;
         PopupCard.MaximumHeightRequest = Math.Max(280, page.Height * 0.85);
+        PreviewImage.MaximumHeightRequest = Math.Min(400, Math.Max(160, page.Height * 0.45));
         NameLabel.Text = string.IsNullOrWhiteSpace(place.Name) ? Strings["PlacesSavedGoogle"] : place.Name;
-        AddressLabel.Text = place.LocationText;
-        Opened += async (_, _) => await LoadAsync();
-        Closed += (_, _) => _request.Cancel();
+        // Reuse the thumbnail's exact bytes. Opening this popup has no API dependency.
+        PreviewImage.Source = ImageSource.FromStream(() => new MemoryStream(preview.Bytes, writable: false));
+        SemanticProperties.SetDescription(PreviewImage, NameLabel.Text);
+        foreach (var attribution in preview.Photo.Attributions ?? []) AddAttribution(attribution);
+        if (TripPlace.WebUri(preview.Photo.SourceUrl) is { } source)
+            AddAttribution(new(Strings["PlacesPhotoSource"], source.AbsoluteUri));
+        Closed += (_, _) => PreviewImage.Source = null;
     }
 
-    public static async Task<TripPlace?> ShowAsync(Page page, TripPlace place, IPlaceSuggestionService service)
-    {
-        var popup = new TripPlaceDetailsPopup(page, place, service);
-        try { return (await page.ShowPopupAsync<TripPlace>(popup)).Result; }
-        finally { popup._request.Cancel(); popup._request.Dispose(); }
-    }
+    public static async Task ShowAsync(Page page, TripPlace place, TripPlacePhotoPreview preview) =>
+        await page.ShowPopupAsync(new TripPlaceDetailsPopup(page, place, preview));
 
-    private async Task LoadAsync()
+    private void AddAttribution(PlaceAttribution attribution)
     {
-        if (_loadStarted || _closing) return;
-        _loadStarted = true;
-        var detailsLoaded = false;
-        try
+        var label = new Label { Text = attribution.Name, FontSize = 12 };
+        label.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1F1F1F"), Colors.White);
+        if (TripPlace.WebUri(attribution.Url) is { } uri)
         {
-            var details = await _service.GetDetailsAsync(_place.Id, Strings.CurrentLanguage, _request.Token);
-            if (_closing) return;
-            _place = details.Place with { UserLabel = _place.UserLabel, UserNote = _place.UserNote };
-            NameLabel.Text = _place.Name;
-            AddressLabel.Text = _place.LocationText;
-            AddAttributions(Attributions, _place.Attributions);
-            detailsLoaded = true;
-            if (details.PhotoReference is not null)
-            {
-                var bytes = await _service.GetPhotoAsync(details.PhotoReference, _request.Token);
-                if (_closing) return;
-                if (bytes is not null)
-                {
-                    // A stream source keeps photos in memory instead of MAUI's URI disk cache.
-                    Photo.Source = ImageSource.FromStream(() => new MemoryStream(bytes, writable: false));
-                    Photo.IsVisible = true;
-                    SemanticProperties.SetDescription(Photo, _place.Name);
-                    AddAttributions(PhotoAuthors, details.PhotoAttributions ?? []);
-                    if (TripPlace.WebUri(details.PhotoSourceUrl) is { } source)
-                        AddAttribution(PhotoAuthors, new PlaceAttribution(Strings["PlacesPhotoSource"], source.AbsoluteUri));
-                }
-            }
-            if (!Photo.IsVisible)
-            {
-                MessageLabel.Text = Strings["PlacesNoPhotos"];
-                MessageLabel.IsVisible = true;
-            }
+            label.TextDecorations = TextDecorations.Underline;
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) => await OpenAsync(uri);
+            label.GestureRecognizers.Add(tap);
         }
-        catch (OperationCanceledException) { }
-        catch (Exception ex)
-        {
-            if (!_closing)
-            {
-                MessageLabel.Text = Strings[ex is PlacesApiException api ? api.ResourceKey
-                    : detailsLoaded ? "PlacesPhotoFailed" : "PlacesDetailsFailed"];
-                MessageLabel.IsVisible = true;
-            }
-        }
-        finally { if (!_closing) Loading.IsRunning = Loading.IsVisible = false; }
+        Attributions.Children.Add(label);
     }
 
-    private static void AddAttributions(VerticalStackLayout layout, IEnumerable<PlaceAttribution> attributions)
+    private async void OnMapClicked(object? sender, EventArgs e) => await OpenAsync(_place.MapUri);
+    private static async Task OpenAsync(Uri uri)
     {
-        layout.Children.Clear();
-        foreach (var attribution in attributions) AddAttribution(layout, attribution);
-    }
-
-    private static void AddAttribution(VerticalStackLayout layout, PlaceAttribution attribution)
-    {
-            var label = new Label { Text = attribution.Name, FontSize = 12 };
-            label.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1F1F1F"), Colors.White);
-            if (TripPlace.WebUri(attribution.Url) is { } uri)
-            {
-                label.TextDecorations = TextDecorations.Underline;
-                var tap = new TapGestureRecognizer();
-                tap.Tapped += async (_, _) => { try { await Launcher.Default.OpenAsync(uri); } catch { } };
-                label.GestureRecognizers.Add(tap);
-            }
-            layout.Children.Add(label);
+        try { await Launcher.Default.OpenAsync(uri); } catch { }
     }
 
     private async void OnCloseClicked(object? sender, EventArgs e)
     {
         if (_closing) return;
         _closing = true;
-        _request.Cancel();
-        Photo.Source = null;
-        await CloseAsync(_place);
+        PreviewImage.Source = null;
+        await CloseAsync();
     }
 }

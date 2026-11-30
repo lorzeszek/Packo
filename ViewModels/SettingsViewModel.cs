@@ -18,6 +18,7 @@ public partial class SettingsViewModel : BaseViewModel
     private readonly ITripListPreloadService _tripPreload;
     private readonly IWeatherPreloadService _weatherPreload;
     private readonly IDocumentPreloadService _documentPreload;
+    public PremiumViewModel Premium { get; }
 
     [ObservableProperty]
     private string? deleteAccountError;
@@ -34,9 +35,11 @@ public partial class SettingsViewModel : BaseViewModel
     private string? selectedTheme;
 
     public SettingsViewModel(ILocalUserService localUserService, ISupabaseService supabase, ISessionService sessionService, IPackingItemRepository packingItemRepository, ITripRepository tripRepository, IGoogleAuthService googleAuthService,
-        TripReminderService reminders, ITripListPreloadService tripPreload, IWeatherPreloadService weatherPreload, IDocumentPreloadService documentPreload) : base(localUserService, supabase, sessionService, packingItemRepository, tripRepository, googleAuthService)
+        TripReminderService reminders, ITripListPreloadService tripPreload, IWeatherPreloadService weatherPreload, IDocumentPreloadService documentPreload,
+        PremiumViewModel premium) : base(localUserService, supabase, sessionService, packingItemRepository, tripRepository, googleAuthService)
     {
         (_reminders, _tripPreload, _weatherPreload, _documentPreload) = (reminders, tripPreload, weatherPreload, documentPreload);
+        Premium = premium;
         RefreshThemeOptions();
         AppThemeManager.ApplySavedTheme();
         SelectedLanguage = LocalizationResourceManager.Instance.CurrentLanguage == "pl" ? "Polski" : "English";

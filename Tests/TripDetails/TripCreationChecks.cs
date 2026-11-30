@@ -39,7 +39,7 @@ internal static class TripCreationChecks
             Check((await repository.GetTripAsync(warsaw))?.Destination == "Warszawa",
                 "Refreshing a pending trip while online reads its durable local record");
 
-            var preload = new TripListPreloadService(repository);
+            var preload = new TripListPreloadService(repository, new NoPlaceNamesPreloadService());
             var pending = await preload.GetTripsAsync();
             Check(pending.Select(entry => entry.Trip.Destination).Order().SequenceEqual(new[] { "Gdynia", "Warszawa" }),
                 "Returning to the online Trips list keeps both new trips visible after failed uploads");

@@ -30,7 +30,7 @@ internal static class HistoryEditingChecks
         legacy["SeenIds"] = new JsonArray(JsonValue.Create(fountain.Id), JsonValue.Create(lake.Id), JsonValue.Create(park.Id));
         stored.StateJson = legacy.ToJsonString();
         await db.UpdateAsync(stored);
-        var view = new TripPlacesViewModel(repository, finder, session);
+        var view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
         await view.LoadAsync(trip);
         view.ShowSaved = false;
         view.SetOnline(true);
@@ -45,17 +45,17 @@ internal static class HistoryEditingChecks
             "Old stored history is retired without losing saved places, labels, notes or visited status");
         var requestsBeforeRepeat = finder.Requests;
         await view.FindCommand.ExecuteAsync(null);
-        check(finder.Requests == requestsBeforeRepeat + 1 && finder.Excluded.SequenceEqual([fountain.Id])
+        check(finder.Requests == requestsBeforeRepeat && finder.Excluded.SequenceEqual([fountain.Id])
             && view.Items.Select(x => x.Place.Id).ToHashSet().SetEquals([lake.Id, park.Id]),
-            "Repeated searches make one request each and can return the same unsaved places");
+            "Repeated clicks reuse the open batch without sending another search");
         await view.SaveCommand.ExecuteAsync(view.Items.Single(x => x.Place.Id == lake.Id));
         await view.FindCommand.ExecuteAsync(null);
-        check(finder.Excluded.ToHashSet().SetEquals([fountain.Id, lake.Id]) && view.Items.Single().Place.Id == park.Id,
-            "Saving a suggestion excludes it on the next search");
+        check(finder.Requests == requestsBeforeRepeat && view.Items.Single().Place.Id == park.Id,
+            "Saving a suggestion hides it locally without fetching the batch again");
         view.ShowSaved = true;
         view.SetOnline(false);
         await view.RemoveCommand.ExecuteAsync(view.Items.Single(x => x.Place.Id == fountain.Id));
-        view = new TripPlacesViewModel(repository, finder, session);
+        view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
         await view.LoadAsync(trip);
         view.ShowSaved = false;
         view.SetOnline(true);
@@ -76,7 +76,7 @@ internal static class HistoryEditingChecks
         check(edited.Visited && edited.Place.Name == "New name" && edited.Place.LocationText == "New address"
             && edited.Place.Description == "Meet at noon" && edited.Place.WebsiteUrl == "https://museum.example/",
             "Editing a manual place offline updates its name, address, note and website while retaining its identity and visited status");
-        view = new TripPlacesViewModel(repository, finder, session);
+        view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
         await view.LoadAsync(trip);
         var manualCard = view.Items.Single(x => x.Place.Id == manual.Id);
         check(view.SavedCount == 2 && manualCard.IsManual && manualCard.IsVisited && manualCard.DisplayName == "New name"
@@ -97,11 +97,17 @@ internal static class HistoryEditingChecks
         check(finder.Excluded.Count == 0 && view.Items.Count == 3,
             "One regular search after clearing can return all unsaved places again");
         foreach (var card in view.Items.ToArray()) await view.SaveCommand.ExecuteAsync(card);
+        view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
+        await view.LoadAsync(trip);
+        view.ShowSaved = false; view.SetOnline(true);
         await view.FindCommand.ExecuteAsync(null);
         check(view.Items.Count == 0 && (await repository.LoadAsync(trip)).Suggestions.Count == 0
             && view.SavedCount == 3 && view.HasMessage,
             "An empty fresh search clears stale suggestion cards while preserving the saved list");
         finder.ReturnUnfiltered = true;
+        view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
+        await view.LoadAsync(trip);
+        view.ShowSaved = false; view.SetOnline(true);
         await view.FindCommand.ExecuteAsync(null);
         check(view.Items.Count == 0 && view.SavedCount == 3,
             "Saved places are also filtered locally when the provider returns an excluded place");
