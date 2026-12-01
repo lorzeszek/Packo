@@ -48,8 +48,6 @@
                          Color="{AppThemeBinding Light={StaticResource PackoShellAccentLight}, Dark={StaticResource PackoAccentDark}}" />
         <FontImageSource x:Key="PlaceExternalIcon" FontFamily="MaterialIcons" Glyph="&#xE89E;" Size="16"
                          Color="{AppThemeBinding Light=#1F1F1F, Dark=White}" />
-        <FontImageSource x:Key="PlaceRefreshIcon" FontFamily="MaterialIcons" Glyph="&#xE5D5;" Size="18"
-                         Color="{AppThemeBinding Light={StaticResource PackoShellAccentLight}, Dark={StaticResource PackoAccentDark}}" />
     </ContentPage.Resources>
     <Grid RowDefinitions="Auto,*,Auto">
         <VerticalStackLayout Spacing="12" Margin="22,16,22,12">
@@ -57,12 +55,6 @@
                    TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
             <Label Text="{loc:Translate PlacesTagline}" FontSize="14" LineBreakMode="WordWrap"
                    TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
-            <Border IsVisible="{Binding IsOffline}" Padding="12,10" StrokeThickness="0" StrokeShape="RoundRectangle 14"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}">
-                <Label Text="{loc:Translate PlacesOffline}" FontSize="13" LineBreakMode="WordWrap"
-                       SemanticProperties.Description="{loc:Translate PlacesOffline}"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
-            </Border>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                 <Button Text="{Binding SuggestionsTabLabel}" Command="{Binding ShowSuggestionsCommand}"
                         HeightRequest="46" CornerRadius="14" FontSize="13" FontAttributes="Bold"
@@ -96,19 +88,8 @@
                         BackgroundColor="{StaticResource PackoAccentLight}" TextColor="White" />
             </VerticalStackLayout>
             <VerticalStackLayout IsVisible="{Binding ShowSaved}" Spacing="8">
-                <Label Text="{loc:Translate PlacesLocalList}" FontSize="12" LineBreakMode="WordWrap"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
                 <Label Text="{loc:Translate PlacesSignInRequired}" IsVisible="{Binding NeedsSignIn}" FontSize="13" LineBreakMode="WordWrap"
                        TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
-                <HorizontalStackLayout IsVisible="{Binding IsLoadingSavedNames}" Spacing="8">
-                    <ActivityIndicator IsRunning="{Binding IsLoadingSavedNames}" WidthRequest="20" HeightRequest="20"
-                                       Color="{StaticResource PackoAccentLight}" />
-                    <Label Text="{loc:Translate PlacesLoadingSavedNames}" FontSize="12" VerticalOptions="Center"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
-                </HorizontalStackLayout>
-                <Button Text="{loc:Translate PlacesReloadSavedNames}" Command="{Binding ReloadSavedNamesCommand}"
-                        IsVisible="{Binding CanRestoreSavedNames}" AutomationId="ReloadSavedPlaceNamesButton"
-                        ImageSource="{StaticResource PlaceRefreshIcon}" Style="{StaticResource PlaceActionButton}" Margin="0" />
                 <Button Text="{loc:Translate PlacesAddManual}" Clicked="OnAddManualClicked" IsEnabled="{Binding CanEdit}"
                         ImageSource="{StaticResource PlaceAddIcon}" ContentLayout="Left,8"
                         HeightRequest="48" CornerRadius="14" FontAttributes="Bold"
@@ -132,8 +113,6 @@
             </HorizontalStackLayout>
             <Label Text="{Binding Message}" IsVisible="{Binding HasMessage}" FontSize="13" LineBreakMode="WordWrap"
                    TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
-            <Button Text="{loc:Translate BuyPremium}" Clicked="OnPremiumClicked" IsVisible="{Binding ShowBuyPremium}"
-                    Style="{StaticResource PlaceActionButton}" Margin="0" AutomationId="PlacesBuyPremiumButton" />
         </VerticalStackLayout>
     <CollectionView x:Name="PlaceList" Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None" Margin="22,0,22,0"
                     Scrolled="OnPlaceListScrolled" SizeChanged="OnPlaceListSizeChanged">

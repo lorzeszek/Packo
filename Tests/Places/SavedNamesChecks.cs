@@ -70,13 +70,13 @@ internal static class SavedNamesChecks
             var limited = Create(fresh); limited.SetOnline(true);
             var before = service.Summaries;
             await limited.LoadAsync(trip);
-            check(service.Summaries == before + 2 && limited.HasMissingSavedNames && limited.ShowBuyPremium
+            check(service.Summaries == before + 2 && limited.HasMissingSavedNames && !limited.HasMessage && !limited.ShowBuyPremium
                 && limited.Items.Single(x => x.Place.Id == places[0].Id).DisplayName == "Aquarium",
-                "A quota rejection stops the remaining batch and retains names already restored");
+                "A quota rejection quietly stops name loading, retains restored names and shows no upsell");
             service.Error = null;
-            await limited.ReloadSavedNamesCommand.ExecuteAsync(null);
+            await limited.RestoreSavedNamesAsync();
             check(service.Summaries == before + 4 && !limited.HasMissingSavedNames,
-                "Retrying name restoration requests only IDs still missing a name");
+                "Automatic name restoration resumes only IDs still missing a name when called again");
         }
         using (var fresh = new TripPlacesSessionCache(session))
         {

@@ -61,7 +61,8 @@ internal static class BatchSearchChecks
         view.Activate(); await view.LoadAsync(trip); view.SetOnline(true);
         check(!view.ShowBuyPremium, "The places screen does not advertise Premium before Demo exhaustion");
         await view.FindCommand.ExecuteAsync(null);
-        check(view.ShowBuyPremium, "Demo exhaustion reveals the Premium offer action");
+        check(!view.ShowBuyPremium && !view.HasMessage && view.CanEdit,
+            "Demo exhaustion stops discovery without a message, upsell or blocking local edits");
         session.ChangeAccount("bob");
         check(!view.ShowBuyPremium, "Switching accounts clears a previous account's upsell state");
         view.Deactivate(); session.ChangeAccount("alice");
@@ -69,6 +70,20 @@ internal static class BatchSearchChecks
         view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
         await view.LoadAsync(trip); view.SetOnline(true); await view.FindCommand.ExecuteAsync(null);
         check(!view.ShowBuyPremium, "A Google outage or throttle is not presented as a reason to buy Premium");
+        foreach (var code in new[] { "quota_exceeded", "premium_limit", "search_daily_limit", "details_daily_limit", "request_too_soon", "google_rate_limited" })
+        {
+            finder.Error = code;
+            view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
+            await view.LoadAsync(trip); view.SetOnline(true);
+            var beforeLimit = finder.Requests;
+            await view.FindCommand.ExecuteAsync(null);
+            check(finder.Requests == beforeLimit + 1 && !view.HasMessage && !view.ShowBuyPremium && view.CanEdit,
+                $"{code} stops a search quietly without retrying or changing local editability");
+        }
+        finder.Error = "unavailable";
+        view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));
+        await view.LoadAsync(trip); view.SetOnline(true); await view.FindCommand.ExecuteAsync(null);
+        check(view.HasMessage, "An actual service failure still reports the unsuccessful user action");
 
         finder.Error = null; finder.Places = [];
         view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session));

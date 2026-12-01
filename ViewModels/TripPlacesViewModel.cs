@@ -90,7 +90,6 @@ public sealed class TripPlacesViewModel : ObservableObject
                 card.Thumbnail = preview;
         };
         FindCommand = new AsyncRelayCommand(FindAsync, () => CanFind);
-        ReloadSavedNamesCommand = new AsyncRelayCommand(() => RestoreSavedNamesAsync(), () => CanRestoreSavedNames);
         SaveCommand = new AsyncRelayCommand<TripPlaceCardViewModel>(card => ChangeAsync(card, "save"),
             card => CanEdit && card is { IsSaved: false } && !_state.Saved.Any(x => x.Place.Id == card.Place.Id));
         RemoveCommand = new AsyncRelayCommand<TripPlaceCardViewModel>(card => ChangeAsync(card, "remove"), _ => CanEdit);
@@ -101,7 +100,6 @@ public sealed class TripPlacesViewModel : ObservableObject
 
     public ObservableRangeCollection<TripPlaceCardViewModel> Items { get; } = new();
     public IAsyncRelayCommand FindCommand { get; }
-    public IAsyncRelayCommand ReloadSavedNamesCommand { get; }
     public IAsyncRelayCommand<TripPlaceCardViewModel> SaveCommand { get; }
     public IAsyncRelayCommand<TripPlaceCardViewModel> RemoveCommand { get; }
     public IAsyncRelayCommand<TripPlaceCardViewModel> VisitCommand { get; }
@@ -338,12 +336,15 @@ public sealed class TripPlacesViewModel : ObservableObject
             if (IsCurrent() && HasMissingSavedNames) Message = Strings["PlacesSavedNamesUnavailable"];
         }
         catch (OperationCanceledException) { if (IsCurrent()) Message = Strings["PlacesSavedNamesFailed"]; }
+        catch (PlacesApiException ex) when (ex.IsLimitReached)
+        {
+            // Stop optional name loading quietly; local edits and cached names remain available.
+        }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Saved place names: {ex.GetType().Name}");
             if (IsCurrent())
             {
-                if (ex is PlacesApiException { Code: "demo_exhausted" }) NotifyDemoExhausted();
                 Message = Strings[ex is PlacesApiException api ? api.ResourceKey : "PlacesSavedNamesFailed"];
             }
         }
@@ -363,7 +364,6 @@ public sealed class TripPlacesViewModel : ObservableObject
         OnPropertyChanged(nameof(IsLoadingSavedNames));
         OnPropertyChanged(nameof(HasMissingSavedNames));
         OnPropertyChanged(nameof(CanRestoreSavedNames));
-        ReloadSavedNamesCommand.NotifyCanExecuteChanged();
     }
 
     public void NotifyDemoExhausted()
@@ -416,12 +416,15 @@ public sealed class TripPlacesViewModel : ObservableObject
         {
             if (ReferenceEquals(_request, request) && _online && IsCurrentAccount) Message = Strings["PlacesSearchFailed"];
         }
+        catch (PlacesApiException ex) when (ex.IsLimitReached)
+        {
+            // The server has already rejected this operation before any paid Google call.
+        }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Places search: {ex.GetType().Name}");
             if (ReferenceEquals(_request, request) && IsCurrentAccount)
             {
-                if (ex is PlacesApiException { Code: "demo_exhausted" }) NotifyDemoExhausted();
                 Message = Strings[!_online ? "PlacesOffline" : ex is PlacesApiException api ? api.ResourceKey : "PlacesSearchFailed"];
             }
         }

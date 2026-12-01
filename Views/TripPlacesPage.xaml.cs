@@ -16,7 +16,7 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
     private TripDTO? _trip;
     private readonly HashSet<VisualElement> _placeCards = [];
     private CancellationTokenSource? _thumbnailLayoutRequest;
-    private bool _active, _adding, _showingMessage, _opening, _preservePlacesOnReturn;
+    private bool _active, _adding, _showingMessage, _opening;
     private static LocalizationResourceManager Strings => LocalizationResourceManager.Instance;
 
     public TripPlacesPage(TripPlacesViewModel viewModel, IPlaceSuggestionService places, IPlaceNamesPreloadService namesPreload)
@@ -40,13 +40,6 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
         _viewModel.Activate();
         Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
         _viewModel.SetOnline(Connectivity.Current.NetworkAccess == NetworkAccess.Internet);
-        if (_preservePlacesOnReturn && _viewModel.CanEdit)
-        {
-            _preservePlacesOnReturn = false;
-            await _viewModel.RestoreSavedNamesAsync();
-            return;
-        }
-        _preservePlacesOnReturn = false;
         if (_trip is not null) await _viewModel.LoadAsync(_trip);
     }
 
@@ -78,14 +71,6 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
             if (place is not null) await _viewModel.AddManualAsync(place);
         }
         finally { _adding = false; }
-    }
-
-    private async void OnPremiumClicked(object? sender, EventArgs e)
-    {
-        if (_adding || _viewModel.IsWorking || _preservePlacesOnReturn) return;
-        _preservePlacesOnReturn = true;
-        try { await Shell.Current.GoToAsync(PremiumPage.Route); }
-        catch { _preservePlacesOnReturn = false; await ShowMessageAsync("PremiumUnavailable"); }
     }
 
     private async void OnSaveClicked(object? sender, EventArgs e)
@@ -159,6 +144,7 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
             if (uri is null) await ShowMessageAsync("PlacesNoWebsite");
             else if (!await Launcher.Default.OpenAsync(uri)) await ShowMessageAsync("PlacesLinkFailed");
         }
+        catch (PlacesApiException ex) when (ex.IsLimitReached) { }
         catch (Exception ex) { await ShowMessageAsync(ex is PlacesApiException api ? api.ResourceKey : "PlacesLinkFailed"); }
         finally { _opening = false; }
     }
@@ -290,7 +276,6 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
 
     private async Task ShowMessageAsync(string key)
     {
-        if (key == "PlacesDemoExhausted") _viewModel.NotifyDemoExhausted();
         _showingMessage = true;
         try { await ConfirmPopup.ShowMessageAsync(Strings["PlacesTitle"], Strings[key]); }
         finally { _showingMessage = false; }

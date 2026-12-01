@@ -2,8 +2,8 @@
 
 This version implements server-enforced access and manual, expiring Premium grants.
 It does not sell subscriptions, collect payments, or renew a manual grant. The app
-shows a marketing offer under **Settings → Get Premium**, and links there from
-place discovery only after Demo exhaustion. Active access has a compact status and
+shows a marketing offer under **Settings → Get Premium**. The compact places screen
+does not add an inline offer after a quota stop. Active access has a compact status and
 refresh action; detailed counters and renewal explanations are not shown on the offer.
 The offer preview uses 14.99 PLN/month and 99.99 PLN/year, with annual billing
 selected initially. Its 44% savings compare against twelve monthly payments

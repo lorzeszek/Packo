@@ -4,6 +4,9 @@ public sealed class PlacesApiException(string code, TimeSpan? retryAfter = null)
 {
     public string Code { get; } = code;
     public TimeSpan? RetryAfter { get; } = retryAfter;
+    public bool IsLimitReached => Code is "quota_exceeded" or "demo_exhausted" or "premium_limit"
+        or "search_daily_limit" or "details_daily_limit" or "photo_daily_limit" or "website_daily_limit"
+        or "request_too_soon" or "google_rate_limited";
     public string ResourceKey => Code switch
     {
         "sign_in_required" => "PlacesSignInRequired",

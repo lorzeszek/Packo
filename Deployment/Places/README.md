@@ -53,7 +53,10 @@ allowances, and the Google Play integration still needed before accepting paymen
   No plan allowances were increased or bypassed. Large lists can therefore stop
   partway through when the existing details allowance is exhausted.
   Name loading remains editable, stops at a quota/network failure and is cancelled
-  on navigation, tab changes, offline mode or clearing Saved. Retry requests only
+  on navigation, tab changes, offline mode or clearing Saved. The compact screen
+  restores names automatically, without a manual reload button or status row.
+  Offline/storage explanations and quota warnings do not occupy the header.
+  Retry requests only
   unresolved names. A short details cooldown is retried once without another
   debit for the rejected attempt. Thumbnail transfers use the separate photo
   allowance and do not interrupt saved-name restoration.
@@ -94,8 +97,10 @@ allowances, and the Google Play integration still needed before accepting paymen
 - `websiteUri` uses a separate Place Details Enterprise call, only on a website tap.
 - Google Places data is not sent to the app's AI provider. The server queries the
   destination directly and displays Google's returned names and addresses.
-- The places screen offers Premium after a Demo exhaustion response. Google errors
-  and the shared daily safety caps do not trigger an upsell.
+- Quota and rate limits quietly stop discovery, saved-name loading and website
+  lookups. The compact places screen shows no limit messages or inline Premium
+  offer; the Premium screen remains available from Settings. Other failed user
+  actions retain their error feedback.
 
 Daily pilot caps, in UTC:
 

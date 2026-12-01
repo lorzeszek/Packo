@@ -100,7 +100,7 @@ internal static class PremiumChecks
         view.Deactivate();
         check(new PlacesApiException("demo_exhausted").ResourceKey == "PlacesDemoExhausted"
             && new PlacesApiException("premium_limit").ResourceKey == "PlacesPremiumLimit",
-            "Demo and Premium allowance exhaustion have separate user messages");
+            "Demo and Premium allowance exhaustion retain distinct API resource keys");
     }
     private sealed class AccessTransport(AccountAccess access) : IPlacesTransport
     {

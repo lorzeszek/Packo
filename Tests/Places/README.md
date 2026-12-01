@@ -24,7 +24,9 @@ Premium refresh checks retain the last verified account display during loading
 and network failures and assert that no payment-offer notification flashes.
 Offer checks cover the annual savings calculation and plan selection without a
 purchase. Batch checks cover 20/10/empty results, repeated clicks, local save/remove
-updates, invalidation after removing an excluded place and Demo-only upsells.
+updates, invalidation after removing an excluded place and silent quota/rate limits.
+Quota stops preserve local edits and previously loaded names without showing a
+message or Premium upsell; non-limit service failures still report the failed action.
 Session/UI checks cover trip navigation and page recreation without extra searches,
 account/restart cache clearing, visible suggestion counts, rapid/stale Save taps,
 legacy duplicate repair, visited-first/unvisited-first and alphabetical sorting.
