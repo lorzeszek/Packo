@@ -64,6 +64,11 @@
   <data name="SettingsEyebrow" xml:space="preserve"><value>MAKE IT YOURS</value></data>
   <data name="SettingsIntro" xml:space="preserve"><value>A few small touches to make TravelSet feel like home.</value></data>
   <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Support" xml:space="preserve"><value>Support</value></data>
+  <data name="ReportIssue" xml:space="preserve"><value>Report an issue</value></data>
+  <data name="RateUs" xml:space="preserve"><value>Rate us</value></data>
+  <data name="SupportStoreUnavailable" xml:space="preserve"><value>Could not open Google Play. Please try again.</value></data>
+  <data name="SupportEmailUnavailable" xml:space="preserve"><value>Could not open an email app. Configure an email app on your device or write to itlorzeszek@gmail.com.</value></data>
   <data name="AppearanceIntro" xml:space="preserve"><value>Choose how TravelSet looks on this device.</value></data>
   <data name="ColorTheme" xml:space="preserve"><value>Color theme</value></data><data name="SelectTheme" xml:space="preserve"><value>Select a theme</value></data>
   <data name="ThemeHelp" xml:space="preserve"><value>System follows your device setting. Light and Dark stay fixed.</value></data>

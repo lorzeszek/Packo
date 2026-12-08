@@ -376,4 +376,9 @@
   <data name="PremiumOfferPreviewShort" xml:space="preserve"><value>Podgląd oferty · zakupy już wkrótce</value></data>
   <data name="PremiumOfferPreview" xml:space="preserve"><value>To podgląd oferty. Zakupy będą dostępne wkrótce. Nie pobrano żadnej opłaty.</value></data>
   <data name="PremiumGooglePlayTerms" xml:space="preserve"><value>Po uruchomieniu zakupów płatność odbędzie się przez Google Play. Subskrypcja odnawia się automatycznie; możesz ją anulować w dowolnym momencie w Google Play.</value></data>
+  <data name="Support" xml:space="preserve"><value>Wsparcie</value></data>
+  <data name="ReportIssue" xml:space="preserve"><value>Zgłoś problem</value></data>
+  <data name="RateUs" xml:space="preserve"><value>Oceń nas</value></data>
+  <data name="SupportStoreUnavailable" xml:space="preserve"><value>Nie udało się otworzyć Google Play. Spróbuj ponownie.</value></data>
+  <data name="SupportEmailUnavailable" xml:space="preserve"><value>Nie udało się otworzyć aplikacji pocztowej. Skonfiguruj pocztę na urządzeniu lub napisz na adres itlorzeszek@gmail.com.</value></data>
 </root>

@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using Packo.Models.Pages;
+using Packo.Popups;
+using Packo.Services;
 using Packo.Services.Interfaces;
 using Packo.ViewModels;
 
@@ -9,6 +11,8 @@ public partial class SettingsPage : BasePage
 {
     private readonly SettingsViewModel _viewModel;
     private bool _openingPremium;
+    private bool _openingSupportEmail;
+    private bool _openingGooglePlay;
     private bool _active;
 
     public SettingsPage(SettingsViewModel viewModel)
@@ -65,5 +69,61 @@ public partial class SettingsPage : BasePage
         _openingPremium = true;
         try { await Shell.Current.GoToAsync(PremiumPage.Route); }
         finally { _openingPremium = false; }
+    }
+
+    private async void OnReportIssueClicked(object? sender, EventArgs e)
+    {
+        if (_openingSupportEmail) return;
+        _openingSupportEmail = true;
+        try
+        {
+            await Email.Default.ComposeAsync(new EmailMessage
+            {
+                To = ["itlorzeszek@gmail.com"],
+                Subject = "TravelSet issue",
+                Body = "Problem description:",
+                BodyFormat = EmailBodyFormat.PlainText
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Support email: {ex.GetType().Name}");
+            var strings = LocalizationResourceManager.Instance;
+            await ConfirmPopup.ShowMessageAsync(strings["ReportIssue"], strings["SupportEmailUnavailable"]);
+        }
+        finally { _openingSupportEmail = false; }
+    }
+
+    private async void OnRateUsClicked(object? sender, EventArgs e)
+    {
+        if (_openingGooglePlay) return;
+        _openingGooglePlay = true;
+        try
+        {
+#if ANDROID
+            // Open the store home until TravelSet has a published Google Play listing.
+            var context = Android.App.Application.Context;
+            var intent = context.PackageManager?.GetLaunchIntentForPackage("com.android.vending");
+            if (intent is not null)
+            {
+                intent.AddFlags(Android.Content.ActivityFlags.NewTask);
+                try
+                {
+                    context.StartActivity(intent);
+                    return;
+                }
+                catch (Android.Content.ActivityNotFoundException) { }
+            }
+#endif
+            if (await Launcher.Default.OpenAsync("https://play.google.com/store/apps")) return;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Google Play: {ex.GetType().Name}");
+        }
+        finally { _openingGooglePlay = false; }
+
+        var strings = LocalizationResourceManager.Instance;
+        await ConfirmPopup.ShowMessageAsync(strings["RateUs"], strings["SupportStoreUnavailable"]);
     }
 }
