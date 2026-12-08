@@ -25,7 +25,7 @@ namespace Packo.Repositories.Local
 
         public Task UnsubscribeFromTripChangesAsync() => Task.CompletedTask;
 
-        public async Task<int> AddTripAsync(TripDTO trip)
+        public async Task<int> AddTripAsync(TripDTO trip, bool deferRemoteSync = false)
         {
             var localTrip = ToRow(trip);
 

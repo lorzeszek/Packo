@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using Packo.Models.DTO;
+using Packo.Models.Enums;
 using Packo.Models.SQLite;
 using Packo.Repositories.Interfaces;
 using Packo.Repositories.Models;
@@ -38,11 +39,50 @@ namespace Packo.Repositories
             await _remote.UnsubscribeFromTripChangesAsync();
         }
 
-        public async Task<int> AddTripAsync(TripDTO trip)
+        public async Task<int> AddTripAsync(TripDTO trip, bool deferRemoteSync = false)
         {
-            var id = await AddTripCoreAsync(trip);
+            var id = deferRemoteSync ? await AddTripLocallyAsync(trip) : await AddTripCoreAsync(trip);
             CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new Packo.Messages.TripDataChangedMessage());
             return id;
+        }
+
+        private async Task<int> AddTripLocallyAsync(TripDTO trip)
+        {
+            // Commit the trip and its upload together before opening its details.
+            // The queue survives closing the app or losing connectivity.
+            await _pendingDb.RunInTransactionAsync(db =>
+            {
+                var row = Local.LocalTripRepository.ToRow(trip);
+                db.Insert(row);
+                trip.LocalTripId = row.LocalTripId;
+                db.Insert(new SQLitePendingTripChange
+                {
+                    LocalUserId = trip.LocalUserId,
+                    Operation = "Add",
+                    TripJson = JsonSerializer.Serialize(trip)
+                });
+            });
+            return trip.LocalTripId;
+        }
+
+        public async Task<bool> UpdateTripCoverAsync(TripDTO trip, CoverThemeType coverTheme)
+        {
+            await _pendingSyncGate.WaitAsync();
+            try
+            {
+                if (_sessionService.LocalUserId != trip.LocalUserId || _sessionService.UserId != trip.RemoteUserId)
+                    return false;
+                // Read after any upload/edit finishes, so an AI result cannot restore
+                // a deleted trip or overwrite changes made while it was being selected.
+                var current = await _local.GetLocalTripAsync(trip.LocalTripId, trip.LocalUserId);
+                if (current is null || current.IsInTrash || current.CoverTheme == coverTheme)
+                    return false;
+                current.CoverTheme = coverTheme;
+                await UpdateTripCoreAsync(current);
+            }
+            finally { _pendingSyncGate.Release(); }
+            WeakReferenceMessenger.Default.Send(new Packo.Messages.TripDataChangedMessage());
+            return true;
         }
 
         private async Task<int> AddTripCoreAsync(TripDTO trip)
@@ -89,13 +129,26 @@ namespace Packo.Repositories
         {
             if (trip.IsJoinedTrip)
                 throw new InvalidOperationException("Only the trip owner can delete a trip.");
-            await DeleteTripCoreAsync(trip);
+            await _pendingSyncGate.WaitAsync();
+            try
+            {
+                await ResolveRemoteIdentityAsync(trip);
+                await DeleteTripCoreAsync(trip);
+            }
+            finally { _pendingSyncGate.Release(); }
             CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new Packo.Messages.TripDataChangedMessage());
         }
 
         private async Task DeleteTripCoreAsync(TripDTO trip)
         {
             await _local.DeleteTripAsync(trip);
+
+            var changes = await _pendingDb.Table<SQLitePendingTripChange>()
+                .Where(x => x.LocalUserId == trip.LocalUserId).ToListAsync();
+            foreach (var change in changes.Where(x => JsonSerializer.Deserialize<TripDTO>(x.TripJson)?.LocalTripId == trip.LocalTripId))
+                await _pendingDb.DeleteAsync(change);
+            if (trip.RemoteTripId <= 0)
+                return;
 
             if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
             {
@@ -153,13 +206,34 @@ namespace Packo.Repositories
         {
             if (trip.IsJoinedTrip)
                 throw new InvalidOperationException("Only the trip owner can edit a trip.");
-            await UpdateTripCoreAsync(trip);
+            await _pendingSyncGate.WaitAsync();
+            try
+            {
+                var current = await ResolveRemoteIdentityAsync(trip);
+                // The form does not edit the cover. Its older snapshot must not
+                // undo an AI cover selected while the user was editing the trip.
+                if (current is not null)
+                    trip.CoverTheme = current.CoverTheme;
+                await UpdateTripCoreAsync(trip);
+            }
+            finally { _pendingSyncGate.Release(); }
             CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new Packo.Messages.TripDataChangedMessage());
         }
 
         private async Task UpdateTripCoreAsync(TripDTO trip)
         {
             await _local.UpdateTripAsync(trip);
+
+            if (trip.RemoteTripId <= 0)
+            {
+                var changes = await _pendingDb.Table<SQLitePendingTripChange>()
+                    .Where(x => x.LocalUserId == trip.LocalUserId && x.Operation == "Add").ToListAsync();
+                var pending = changes.FirstOrDefault(x => JsonSerializer.Deserialize<TripDTO>(x.TripJson)?.LocalTripId == trip.LocalTripId)
+                    ?? new SQLitePendingTripChange { LocalUserId = trip.LocalUserId, Operation = "Add" };
+                pending.TripJson = JsonSerializer.Serialize(trip);
+                await _pendingDb.InsertOrReplaceAsync(pending);
+                return;
+            }
 
             if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet && _sessionService.IsAuthenticated)
             {
@@ -190,6 +264,14 @@ namespace Packo.Repositories
             }
         }
 
+        private async Task<TripDTO?> ResolveRemoteIdentityAsync(TripDTO trip)
+        {
+            var current = await _local.GetLocalTripAsync(trip.LocalTripId, trip.LocalUserId);
+            if (trip.RemoteTripId <= 0)
+                trip.RemoteTripId = current?.RemoteTripId ?? 0;
+            return current;
+        }
+
         public async Task SyncPendingChangesAsync()
         {
             await _pendingSyncGate.WaitAsync();
@@ -202,17 +284,23 @@ namespace Packo.Repositories
             if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet || !_sessionService.IsAuthenticated)
                 return;
 
-            var pendingChanges = await _pendingDb.Table<SQLitePendingTripChange>().Where(x => x.LocalUserId == _sessionService.LocalUserId).ToListAsync();
+            var localUserId = _sessionService.LocalUserId;
+            var remoteUserId = _sessionService.UserId;
+            var pendingChanges = await _pendingDb.Table<SQLitePendingTripChange>().Where(x => x.LocalUserId == localUserId)
+                .OrderBy(x => x.Id).ToListAsync();
             var synced = false;
 
             foreach (var change in pendingChanges)
             {
+                if (_sessionService.LocalUserId != localUserId || _sessionService.UserId != remoteUserId
+                    || !_sessionService.IsAuthenticated)
+                    break;
                 var tripDeserialized = JsonSerializer.Deserialize<TripDTO>(change.TripJson);
 
                 if (tripDeserialized == null)
                     return;
 
-                tripDeserialized.RemoteUserId = _sessionService.UserId;
+                tripDeserialized.RemoteUserId = remoteUserId;
                 tripDeserialized.LocalUserId = change.LocalUserId;
 
                 try

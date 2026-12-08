@@ -90,7 +90,7 @@ internal static class TripScheduleChecks
             && repository.Added.EndDate == form.StartDate.AddHours(17).AddMinutes(45)
             && classification.Start == repository.Added.StartDate && classification.End == repository.Added.EndDate,
             "Creation passes the selected timestamps to storage and trip classification");
-        Check(Shell.Current.Route == StartViewModel.Route && ReferenceEquals(Shell.Current.Query?["trip"], repository.Added)
+        Check(Shell.Current.Route == $"../{StartViewModel.Route}" && ReferenceEquals(Shell.Current.Query?["trip"], repository.Added)
             && repository.Added.LocalTripId == 1,
             "Creation opens the saved trip's details with its assigned local identity");
 
@@ -191,7 +191,7 @@ internal static class TripScheduleChecks
         public event Action<TripDTO, string>? TripChanged { add { } remove { } }
         public TripDTO? Added { get; private set; }
         public TripDTO? Updated { get; private set; }
-        public Task<int> AddTripAsync(TripDTO trip) { Added = trip; return Task.FromResult(1); }
+        public Task<int> AddTripAsync(TripDTO trip, bool deferRemoteSync = false) { Added = trip; return Task.FromResult(1); }
         public Task UpdateTripAsync(TripDTO trip) { Updated = trip; return Task.CompletedTask; }
         public Task DeleteTripAsync(TripDTO trip) => Task.CompletedTask;
     }

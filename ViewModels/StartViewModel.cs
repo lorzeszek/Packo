@@ -15,6 +15,7 @@ namespace Packo.ViewModels
         private readonly ITripListPreloadService _tripListPreloadService;
 
         private TripDTO? _selectedTrip;
+        private bool _showCreatedTrip;
 
         public IAsyncRelayCommand BackToTripsCommand { get; }
         public IAsyncRelayCommand RetryLoadCommand { get; }
@@ -147,6 +148,7 @@ namespace Packo.ViewModels
                 Trip = new TripViewModel(trip);
                 HasTrip = true;
                 HasLoadError = false;
+                _showCreatedTrip = query.TryGetValue("isNewTrip", out var isNewTrip) && isNewTrip is true;
             }
 
             return Task.CompletedTask;
@@ -163,7 +165,16 @@ namespace Packo.ViewModels
             });
         }
 
-        public Task OnAppearingAsync() => LoadSelectedTripAsync();
+        public Task OnAppearingAsync()
+        {
+            if (_showCreatedTrip)
+            {
+                _showCreatedTrip = false;
+                IsDataLoaded = true;
+                return Task.CompletedTask;
+            }
+            return LoadSelectedTripAsync();
+        }
 
         public void RefreshTripSchedule()
         {

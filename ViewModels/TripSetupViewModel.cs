@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using Packo.Messages;
 using Packo.Helpers;
 using Packo.Interfaces;
 using Packo.Models;
@@ -321,10 +323,6 @@ namespace Packo.ViewModels
                     Session.SetLocalUser(localUser.LocalUserId);
                 }
 
-                var classification = await _tripClassificationService.ClassifyTripAsync(
-                    Destination, StartDateTime, EndDateTime, SelectedTransportTypes);
-                Enum.TryParse<CoverThemeType>(classification.CoverTheme, true, out var coverTheme);
-
                 trip = new TripDTO
                 {
                     LocalUserId = Session.LocalUserId,
@@ -339,10 +337,19 @@ namespace Packo.ViewModels
                     SelectedTransportTypes = SelectedTransportTypes.ToList(),
                     TripType = SelectedTripTypeOption.Value,
                     IsActive = EndDateTime > DateTime.Now,
-                    CoverTheme = coverTheme
+                    CoverTheme = SelectedTripTypeOption.Value switch
+                    {
+                        TripType.Business => CoverThemeType.business_trip,
+                        TripType.Camping => CoverThemeType.camping,
+                        TripType.RoadTrip => CoverThemeType.road_trip,
+                        TripType.WinterSports => CoverThemeType.mountains_winter,
+                        TripType.ActiveAndSport => CoverThemeType.mountains_summer_01,
+                        TripType.Sightseeing => CoverThemeType.weekend_city_break,
+                        _ => CoverThemeType.big_city
+                    }
                 };
 
-                trip.LocalTripId = await _tripRepository.AddTripAsync(trip);
+                trip.LocalTripId = await _tripRepository.AddTripAsync(trip, deferRemoteSync: true);
             }
             catch (Exception ex)
             {
@@ -356,12 +363,42 @@ namespace Packo.ViewModels
                 Session.GlobalIsBusy = false;
             }
 
-            await Shell.Current.Navigation.PopAsync(false);
-            await Shell.Current.GoToAsync("//TripList");
-            await Shell.Current.GoToAsync(StartViewModel.Route, new ShellNavigationQueryParameters
+            await Shell.Current.GoToAsync($"../{StartViewModel.Route}", false, new ShellNavigationQueryParameters
             {
-                ["trip"] = trip
+                ["trip"] = trip,
+                ["isNewTrip"] = true
             });
+            // Both network requests start after the details page is visible.
+            CreationCompletion = Task.WhenAll(SyncCreatedTripAsync(), SelectCoverAsync(trip.CopyForEditing()));
+        }
+
+        internal Task CreationCompletion { get; private set; } = Task.CompletedTask;
+
+        private async Task SyncCreatedTripAsync()
+        {
+            try { await _tripRepository.SyncPendingChangesAsync(); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Trip upload deferred: {ex}"); }
+        }
+
+        private async Task SelectCoverAsync(TripDTO trip)
+        {
+            try
+            {
+                var classification = await _tripClassificationService.ClassifyTripAsync(
+                    trip.Destination, trip.StartDate!.Value, trip.EndDate!.Value, trip.SelectedTransportTypes);
+                if (Enum.TryParse<CoverThemeType>(classification.CoverTheme, true, out var coverTheme)
+                    && Enum.IsDefined(coverTheme)
+                    && await _tripRepository.UpdateTripCoverAsync(trip, coverTheme))
+                {
+                    WeakReferenceMessenger.Default.Send(new TripCoverChangedMessage(trip.LocalTripId, trip.LocalUserId, coverTheme));
+                }
+            }
+            catch (Exception ex)
+            {
+                // A missing connection or optional cover must never fail trip creation.
+                System.Diagnostics.Debug.WriteLine($"Trip cover selection skipped: {ex}");
+            }
+            await SyncCreatedTripAsync();
         }
 
         private async Task SaveTripAsync()

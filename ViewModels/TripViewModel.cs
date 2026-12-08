@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Packo.Models.DTO;
+using CommunityToolkit.Mvvm.Messaging;
+using Packo.Messages;
 using Packo.Models.Enums;
 using Packo.Services;
 using Packo.Helpers;
@@ -82,6 +84,16 @@ namespace Packo.ViewModels
             _now = NowInTripZone();
             TripModel.IsActive = TripModel.EndDate > _now;
             LocalizationResourceManager.Instance.PropertyChanged += OnLanguageChanged;
+            WeakReferenceMessenger.Default.Register<TripViewModel, TripCoverChangedMessage>(this, (recipient, message) =>
+            {
+                if (recipient.TripModel.LocalTripId != message.LocalTripId || recipient.TripModel.LocalUserId != message.LocalUserId)
+                    return;
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    recipient.TripModel.CoverTheme = message.CoverTheme;
+                    recipient.OnPropertyChanged(nameof(CoverImageSource));
+                });
+            });
         }
 
         private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

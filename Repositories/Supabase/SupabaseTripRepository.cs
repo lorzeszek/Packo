@@ -62,7 +62,7 @@ namespace Packo.Repositories.Supabase
             _channels.Clear();
         }
 
-        public async Task<int> AddTripAsync(TripDTO trip)
+        public async Task<int> AddTripAsync(TripDTO trip, bool deferRemoteSync = false)
         {
             // A previous upload may have committed before its response was lost.
             var existing = await GetTripAsync(trip);

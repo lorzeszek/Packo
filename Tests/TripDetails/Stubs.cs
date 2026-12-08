@@ -23,14 +23,17 @@ public sealed class Shell
 {
     public static Shell Current { get; } = new();
     public string? Route { get; private set; }
+    public int NavigationCount { get; private set; }
     public IDictionary<string, object>? Query { get; private set; }
     public Navigation Navigation { get; } = new();
     public Task GoToAsync(string route, IDictionary<string, object>? query = null)
     {
         Route = route;
+        NavigationCount++;
         Query = query;
         return Task.CompletedTask;
     }
+    public Task GoToAsync(string route, bool animate, IDictionary<string, object> query) => GoToAsync(route, query);
 }
 public sealed class Navigation { public Task PopAsync(bool animated) => Task.CompletedTask; }
 public enum NetworkAccess { None, Internet }
@@ -105,7 +108,8 @@ namespace Packo.Repositories.Interfaces
     {
         event Action<TripDTO, string>? TripChanged;
         Task DeleteTripAsync(TripDTO trip);
-        Task<int> AddTripAsync(TripDTO trip) => Task.FromResult(1);
+        Task<int> AddTripAsync(TripDTO trip, bool deferRemoteSync = false) => Task.FromResult(1);
+        Task<bool> UpdateTripCoverAsync(TripDTO trip, Packo.Models.Enums.CoverThemeType coverTheme) => Task.FromResult(false);
         Task<TripDTO?> GetTripAsync(TripDTO trip) => Task.FromResult<TripDTO?>(trip);
         Task<TripDTO?> GetLocalTripAsync(int localTripId, string localUserId) => Task.FromResult<TripDTO?>(null);
         Task UpdateTripAsync(TripDTO trip) => Task.CompletedTask;
