@@ -15,7 +15,6 @@
 
     <ContentPage.Resources>
         <ResourceDictionary>
-            <BoolToOpacityConverter x:Key="BoolToOpacityConverter" TrueOpacity="0.88" FalseOpacity="1" />
             <Style x:Key="TripPlanButtonStyle" TargetType="Button" BasedOn="{StaticResource PackoTripActionButtonStyle}">
                 <Setter Property="FontSize" Value="15" />
                 <Setter Property="CornerRadius" Value="16" />
@@ -105,12 +104,9 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="TripViewModel">
                     <Border Margin="20,0,20,16" Padding="0" StrokeThickness="0"
-                            StrokeShape="RoundRectangle 24" HeightRequest="208"
-                            Opacity="{Binding IsCompleted, Converter={StaticResource BoolToOpacityConverter}}">
-                        <Grid>
+                            StrokeShape="RoundRectangle 24" HeightRequest="208">
+                        <views:GrayscaleGrid IsGrayscale="{Binding IsCompleted}">
                             <Image Source="{Binding CoverImageSource}" Aspect="AspectFill" />
-                            <BoxView IsVisible="{Binding IsCompleted}"
-                                     BackgroundColor="#241D19" Opacity="0.18" />
 
                             <Border HorizontalOptions="Fill" VerticalOptions="End" Margin="14"
                                     Padding="14,10" StrokeThickness="0" StrokeShape="RoundRectangle 16"
@@ -188,7 +184,7 @@
                                                             CommandParameter="{Binding .}" />
                                 </HorizontalStackLayout>
                             </Grid>
-                        </Grid>
+                        </views:GrayscaleGrid>
 
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer
