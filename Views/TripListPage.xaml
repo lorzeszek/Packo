@@ -155,9 +155,15 @@
                                 <Border HorizontalOptions="Start" VerticalOptions="Center"
                                         Padding="10,6" StrokeThickness="0" StrokeShape="RoundRectangle 13"
                                         BackgroundColor="#EFFFFFFF">
-                                    <Label Text="{Binding StatusLabel}" FontSize="10" CharacterSpacing="1"
-                                           LineBreakMode="WordWrap" MaxLines="2"
-                                           FontAttributes="Bold" TextColor="#5D514B" />
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsStartingSoon}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{DynamicResource PackoAccentSoft}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <views:TripStatusLabel Text="{Binding StatusLabel}" FontSize="10" CharacterSpacing="1"
+                                                           LineBreakMode="WordWrap" MaxLines="2" FontAttributes="Bold"
+                                                           IsStartingSoon="{Binding IsStartingSoon}"
+                                                           AccentTextColor="{DynamicResource PackoAccentStrong}" />
                                 </Border>
                                 <HorizontalStackLayout Grid.Column="1" Spacing="8">
                                     <Grid WidthRequest="46" HeightRequest="46">

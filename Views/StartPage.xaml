@@ -49,8 +49,14 @@
                         <Border Padding="11,6" HorizontalOptions="Start" StrokeThickness="1"
                                 Stroke="#40FFFFFF" StrokeShape="RoundRectangle 12"
                                 BackgroundColor="#EFFFFFFF">
-                            <Label Text="{Binding Trip.StatusLabel}" FontSize="11" FontAttributes="Bold"
-                                   CharacterSpacing="1" TextColor="#5D514B" />
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding Trip.IsStartingSoon}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource PackoAccentSoft}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <views:TripStatusLabel Text="{Binding Trip.StatusLabel}" FontSize="11" FontAttributes="Bold"
+                                                   CharacterSpacing="1" IsStartingSoon="{Binding Trip.IsStartingSoon}"
+                                                   AccentTextColor="{DynamicResource PackoAccentStrong}" />
                         </Border>
                         <Label Text="{Binding TripDestination}" FontSize="34" FontAttributes="Bold"
                                TextColor="{StaticResource PackoWhite}" LineBreakMode="TailTruncation" MaxLines="3" />

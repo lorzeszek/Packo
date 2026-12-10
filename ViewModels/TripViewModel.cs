@@ -20,7 +20,10 @@ namespace Packo.ViewModels
 
         public TripStatus Status => TripSchedule.GetStatus(TripModel.StartDate, TripModel.EndDate, _now);
         public bool IsCompleted => Status == TripStatus.Completed;
-        public string StatusLabel => Status switch
+        public bool IsStartingSoon => IsStartingSoonAt(_now);
+        public string StatusLabel => IsStartingSoon
+            ? LocalizationResourceManager.Instance["TripStatusStartingSoon"]
+            : Status switch
         {
             TripStatus.Upcoming => LocalizationResourceManager.Instance["TripStatusUpcoming"],
             TripStatus.Current => LocalizationResourceManager.Instance["TripStatusCurrent"],
@@ -110,7 +113,8 @@ namespace Packo.ViewModels
             var previousStatus = Status;
             var now = NowInTripZone();
             if (now.Ticks / TimeSpan.TicksPerMinute == _now.Ticks / TimeSpan.TicksPerMinute
-                && TripSchedule.GetStatus(TripModel.StartDate, TripModel.EndDate, now) == previousStatus)
+                && TripSchedule.GetStatus(TripModel.StartDate, TripModel.EndDate, now) == previousStatus
+                && IsStartingSoonAt(now) == IsStartingSoon)
                 return false;
 
             _now = now;
@@ -118,12 +122,17 @@ namespace Packo.ViewModels
             return Status != previousStatus;
         }
 
+        private bool IsStartingSoonAt(DateTime now) =>
+            TripSchedule.GetStatus(TripModel.StartDate, TripModel.EndDate, now) == TripStatus.Upcoming
+            && TripModel.StartDate is DateTime start && start - now <= TimeSpan.FromHours(24);
+
         private void NotifyScheduleChanged()
         {
             TripModel.IsActive = TripModel.EndDate > _now;
             OnPropertyChanged(nameof(TripModel));
             OnPropertyChanged(nameof(Status));
             OnPropertyChanged(nameof(StatusLabel));
+            OnPropertyChanged(nameof(IsStartingSoon));
             OnPropertyChanged(nameof(IsCompleted));
             OnPropertyChanged(nameof(TripDatesRange));
             OnPropertyChanged(nameof(TripDaysToGo));

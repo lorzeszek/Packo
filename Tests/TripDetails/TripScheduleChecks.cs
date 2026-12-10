@@ -13,6 +13,7 @@ internal static class TripScheduleChecks
 {
     public static async Task RunAsync()
     {
+        CheckStartingSoon();
         var day = new DateTime(2026, 11, 4);
         var tokyoTrip = Trip(day.AddHours(16), day.AddHours(20));
         tokyoTrip.TimeZoneId = "Asia/Tokyo";
@@ -166,6 +167,55 @@ internal static class TripScheduleChecks
         var local = Mappers.MapToTripDTO(returned);
         Check(local.StartDate == repository.Updated.StartDate && local.EndDate == repository.Updated.EndDate,
             "Supabase serialization and mapping round-trip both selected timestamps unchanged");
+    }
+
+    private static void CheckStartingSoon()
+    {
+        var start = new DateTime(2026, 12, 12, 10, 30, 30);
+        var clock = new Clock(start.AddHours(-24).AddSeconds(-1));
+        var trip = new TripViewModel(Trip(start, start.AddDays(2)), clock);
+        Check(!trip.IsStartingSoon && trip.StatusLabel == "TripStatusUpcoming",
+            "More than 24 hours before departure the ordinary upcoming badge is shown");
+
+        var notifications = new HashSet<string?>();
+        trip.PropertyChanged += (_, e) => notifications.Add(e.PropertyName);
+        clock.Now = start.AddHours(-24);
+        var regroup = trip.RefreshSchedule();
+        Check(trip.IsStartingSoon && trip.StatusLabel == "TripStatusStartingSoon" && !regroup,
+            "Exactly 24 hours before departure the badge changes within the same minute without regrouping");
+        Check(notifications.Contains(nameof(TripViewModel.StatusLabel))
+            && notifications.Contains(nameof(TripViewModel.IsStartingSoon)),
+            "The tile and details bindings are notified when the soon badge and accent become active");
+
+        clock.Now = start.AddSeconds(-1);
+        trip.RefreshSchedule();
+        Check(trip.IsStartingSoon, "The soon badge remains visible until the trip's start time");
+        notifications.Clear();
+        clock.Now = start;
+        trip.RefreshSchedule();
+        Check(!trip.IsStartingSoon && trip.StatusLabel == "TripStatusCurrent"
+            && notifications.Contains(nameof(TripViewModel.IsStartingSoon)),
+            "At the exact start time the ordinary current badge and its usual colors return");
+
+        var edited = Trip(start.AddDays(3), start.AddDays(5));
+        trip.UpdateFromTrip(edited);
+        Check(!trip.IsStartingSoon && trip.StatusLabel == "TripStatusUpcoming",
+            "Moving departure beyond 24 hours resets the soon badge on an existing trip");
+        edited.StartDate = start.AddHours(1);
+        trip.UpdateFromTrip(edited);
+        Check(trip.IsStartingSoon, "Moving departure into the last 24 hours updates the existing badge");
+
+        var tokyo = Trip(start, start.AddDays(2));
+        tokyo.TimeZoneId = "Asia/Tokyo";
+        clock.Now = start.AddHours(-30);
+        var zoned = new TripViewModel(tokyo, clock);
+        Check(zoned.IsStartingSoon, "The 24-hour badge uses the trip's saved time zone");
+        Check(!new TripViewModel(new TripDTO(), clock).IsStartingSoon,
+            "Trips without a start date do not show the soon badge");
+        clock.Now = start.AddDays(3);
+        zoned.RefreshSchedule();
+        Check(!zoned.IsStartingSoon && zoned.StatusLabel == "PastTrip",
+            "Completed trips retain their ordinary badge");
     }
 
     private static TripDTO Trip(DateTime start, DateTime end) => new()
