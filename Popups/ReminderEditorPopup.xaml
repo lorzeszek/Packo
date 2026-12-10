@@ -64,10 +64,10 @@
             </ScrollView>
             <VerticalStackLayout Grid.Row="2" Spacing="8">
                 <Label x:Name="ErrorLabel" IsVisible="False" FontSize="13" LineBreakMode="WordWrap"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                       TextColor="{DynamicResource PackoAccentStrong}" />
                 <HorizontalStackLayout x:Name="SavingPanel" IsVisible="False" Spacing="10" HorizontalOptions="Center">
                     <ActivityIndicator x:Name="SavingIndicator" WidthRequest="22" HeightRequest="22"
-                         Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                         Color="{DynamicResource PackoAccentStrong}" />
                     <Label Text="{loc:Translate ReminderSaving}" VerticalOptions="Center" Style="{StaticResource PackoFieldCaptionStyle}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>

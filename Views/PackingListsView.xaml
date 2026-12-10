@@ -17,17 +17,17 @@
                     Margin="20,0" Style="{StaticResource PackoTripSecondaryButtonStyle}">
                 <Button.ImageSource>
                     <FontImageSource Glyph="&#xe145;" FontFamily="MaterialIcons" Size="20"
-                                     Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                     Color="{DynamicResource PackoAccentStrong}" />
                 </Button.ImageSource>
             </Button>
             <Label x:Name="EmptyLabel" Text="{loc:Translate NoNamedPackingLists}" IsVisible="False"
                    FontSize="14" LineBreakMode="WordWrap" Margin="20,0,20,20"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                   TextColor="{DynamicResource PackoSecondaryText}" />
             <VerticalStackLayout x:Name="ListCards" Spacing="12">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="views:PackingListCard">
                         <Border Padding="20" StrokeThickness="0" StrokeShape="RoundRectangle 22"
-                                BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}">
+                                BackgroundColor="{DynamicResource PackoAccentSoft}">
                             <VerticalStackLayout Spacing="16">
                                 <Grid ColumnDefinitions="*,Auto,44" ColumnSpacing="8">
                                     <Grid ColumnDefinitions="24,*" ColumnSpacing="8">
@@ -37,30 +37,30 @@
                                         <Label Text="&#xe85d;" Style="{StaticResource PackoTripSectionIconStyle}" FontSize="21" />
                                         <Label Grid.Column="1" Text="{Binding DisplayName}" FontSize="15" FontAttributes="Bold"
                                                VerticalOptions="Center" LineBreakMode="WordWrap"
-                                               TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                                               TextColor="{DynamicResource PackoPrimaryText}" />
                                     </Grid>
                                     <Border Grid.Column="1" Padding="10,5" VerticalOptions="Center"
                                             StrokeThickness="0" StrokeShape="RoundRectangle 10"
-                                            BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
+                                            BackgroundColor="{DynamicResource PackoSurface}">
                                         <Label Text="{Binding ProgressPercent}" FontSize="13" FontAttributes="Bold"
-                                               TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                               TextColor="{DynamicResource PackoAccentStrong}" />
                                     </Border>
                                     <Button Grid.Column="2" Text="&#xe5d3;" FontFamily="MaterialIcons" Clicked="OnListOptionsClicked"
                                             SemanticProperties.Description="{loc:Translate PackingListOptions}"
                                             WidthRequest="44" HeightRequest="44" Padding="0" CornerRadius="12"
                                             FontSize="22" BackgroundColor="Transparent"
-                                            TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                            TextColor="{DynamicResource PackoAccentStrong}" />
                                 </Grid>
                                 <VerticalStackLayout Spacing="12">
                                     <VerticalStackLayout.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnOpenList" />
                                     </VerticalStackLayout.GestureRecognizers>
                                     <ProgressBar Progress="{Binding List.Progress}" HeightRequest="6"
-                                                 ProgressColor="{StaticResource PackoAccentLight}"
-                                                 BackgroundColor="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoControlBorderDark}}"
+                                                 ProgressColor="{DynamicResource PackoAccent}"
+                                                 BackgroundColor="{DynamicResource PackoControlBorder}"
                                                  SemanticProperties.Description="{Binding ProgressText}" />
                                     <Label Text="{Binding ProgressText}" FontSize="14" LineBreakMode="WordWrap"
-                                           TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextAltDark}}" />
+                                           TextColor="{DynamicResource PackoDetailText}" />
                                 </VerticalStackLayout>
                                 <Button Text="{loc:Translate OpenPackingList}" Clicked="OnOpenList"
                                         Style="{StaticResource PackoTripActionButtonStyle}" />

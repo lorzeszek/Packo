@@ -10,7 +10,7 @@
             <VerticalStackLayout Spacing="12">
                 <Label Text="{loc:Translate PlacesPhotoPreview}" FontSize="13" FontAttributes="Bold"
                        HorizontalTextAlignment="Center"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                       TextColor="{DynamicResource PackoSecondaryText}" />
                 <Label x:Name="NameLabel" Style="{StaticResource PackoPopupTitleStyle}" />
                 <Label Text="Google Maps" FontSize="12" FontAttributes="None" LineBreakMode="NoWrap"
                        TextColor="{AppThemeBinding Light=#1F1F1F, Dark=White}" />

@@ -14,9 +14,9 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="{loc:Translate PackingQuantity}" FontSize="20" FontAttributes="Bold"
                        LineBreakMode="WordWrap"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                       TextColor="{DynamicResource PackoPrimaryText}" />
                 <Label x:Name="ItemNameLabel" FontSize="14" LineBreakMode="WordWrap"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                       TextColor="{DynamicResource PackoSecondaryText}" />
             </VerticalStackLayout>
 
             <Grid ColumnDefinitions="44,*,44" ColumnSpacing="10">
@@ -25,14 +25,14 @@
                         WidthRequest="44" HeightRequest="48" MinimumWidthRequest="44" MinimumHeightRequest="44"
                         SemanticProperties.Description="{loc:Translate DecreasePackingQuantity}" />
                 <Border Grid.Column="1" Padding="4,0" StrokeThickness="1" StrokeShape="RoundRectangle 14"
-                        Stroke="{AppThemeBinding Light={StaticResource PackoControlBorderLight}, Dark={StaticResource PackoControlBorderDark}}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoRaisedSurfaceLight}, Dark={StaticResource PackoRaisedSurfaceDark}}">
+                        Stroke="{DynamicResource PackoControlBorder}"
+                        BackgroundColor="{DynamicResource PackoRaisedSurface}">
                     <Entry x:Name="QuantityEntry" Keyboard="Numeric" ReturnType="Done"
                            TextChanged="OnQuantityTextChanged" Completed="OnConfirmClicked"
                            FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center"
                            MinimumHeightRequest="48" BackgroundColor="Transparent"
                            SemanticProperties.Description="{loc:Translate PackingQuantity}"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                           TextColor="{DynamicResource PackoPrimaryText}" />
                 </Border>
                 <Button x:Name="IncreaseButton" Grid.Column="2" Text="+" Clicked="OnIncreaseClicked"
                         Style="{StaticResource PackoCounterButtonStyle}"

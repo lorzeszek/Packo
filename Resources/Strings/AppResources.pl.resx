@@ -381,4 +381,14 @@
   <data name="RateUs" xml:space="preserve"><value>Oceń nas</value></data>
   <data name="SupportStoreUnavailable" xml:space="preserve"><value>Nie udało się otworzyć Google Play. Spróbuj ponownie.</value></data>
   <data name="SupportEmailUnavailable" xml:space="preserve"><value>Nie udało się otworzyć aplikacji pocztowej. Skonfiguruj pocztę na urządzeniu lub napisz na adres itlorzeszek@gmail.com.</value></data>
+  <data name="AppearanceMode" xml:space="preserve"><value>Tryb wyglądu</value></data>
+  <data name="SelectAppearanceMode" xml:space="preserve"><value>Wybierz tryb wyglądu</value></data>
+  <data name="SelectColorTheme" xml:space="preserve"><value>Wybierz motyw kolorystyczny</value></data>
+  <data name="CloseColorThemes" xml:space="preserve"><value>Zwiń motywy kolorystyczne</value></data>
+  <data name="ColorThemeSelected" xml:space="preserve"><value>Wybrany</value></data>
+  <data name="ColorThemeWarm" xml:space="preserve"><value>Ciepły</value></data>
+  <data name="ColorThemeOcean" xml:space="preserve"><value>Oceaniczny</value></data>
+  <data name="ColorThemeForest" xml:space="preserve"><value>Leśny</value></data>
+  <data name="ColorThemeLavender" xml:space="preserve"><value>Lawendowy</value></data>
+  <data name="ColorThemeRose" xml:space="preserve"><value>Różany</value></data>
 </root>

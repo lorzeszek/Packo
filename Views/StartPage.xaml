@@ -8,7 +8,7 @@
              x:Class="Packo.Views.StartPage"
              Title="{Binding Title}"
              Shell.NavBarIsVisible="True"
-             BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+             BackgroundColor="{DynamicResource PackoPageBackground}">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -37,7 +37,7 @@
                             <GradientStop Offset="0"
                                           Color="{AppThemeBinding Light=#00F8F7F4, Dark=#00151515}" />
                             <GradientStop Offset="1"
-                                          Color="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}" />
+                                          Color="{DynamicResource PackoPageBackground}" />
                         </LinearGradientBrush>
                     </BoxView.Background>
                 </BoxView>
@@ -73,13 +73,13 @@
             </Grid>
 
             <ActivityIndicator IsRunning="{Binding IsLoadingTrip}" IsVisible="{Binding IsLoadingTrip}"
-                               Margin="24" Color="{StaticResource PackoAccentLight}" />
+                               Margin="24" Color="{DynamicResource PackoAccent}" />
 
             <VerticalStackLayout IsVisible="{Binding HasTrip}" Padding="24,0,24,32" Spacing="20"
                                  MaximumWidthRequest="600" HorizontalOptions="Fill">
                 <Label Text="{loc:Translate StartIntro}"
                        FontSize="13" LineBreakMode="WordWrap" Margin="0,0,0,4"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                       TextColor="{DynamicResource PackoSecondaryText}" />
 
                 <Border Style="{StaticResource PackoTripSectionCardStyle}">
                     <VerticalStackLayout Spacing="16">
@@ -95,14 +95,14 @@
                             </VerticalStackLayout>
                         </Grid>
                         <BoxView HeightRequest="1"
-                                 BackgroundColor="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}" />
+                                 BackgroundColor="{DynamicResource PackoBorder}" />
                         <VerticalStackLayout Spacing="10">
                             <Button Text="{loc:Translate EditTrip}" Command="{Binding EditTripCommand}"
                                     IsVisible="{Binding Trip.CanManageTrip}"
                                     Style="{StaticResource PackoTripSecondaryButtonStyle}">
                                 <Button.ImageSource>
                                     <FontImageSource Glyph="&#xe3c9;" FontFamily="MaterialIcons" Size="18"
-                                                     Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                                     Color="{DynamicResource PackoAccentStrong}" />
                                 </Button.ImageSource>
                             </Button>
                             <Label Text="{loc:Translate TripShared}" IsVisible="{Binding Trip.IsShared}"
@@ -111,14 +111,14 @@
                                     Clicked="OnShareTripClicked" Style="{StaticResource PackoTripSecondaryButtonStyle}">
                                 <Button.ImageSource>
                                     <FontImageSource Glyph="&#xe80d;" FontFamily="MaterialIcons" Size="18"
-                                                     Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                                     Color="{DynamicResource PackoAccentStrong}" />
                                 </Button.ImageSource>
                             </Button>
                             <Button x:Name="ManageSharingButton" IsVisible="False" Text="{loc:Translate ManageTripSharing}"
                                     Clicked="OnManageSharingClicked" Style="{StaticResource PackoTripSecondaryButtonStyle}">
                                 <Button.ImageSource>
                                     <FontImageSource Glyph="&#xe7ef;" FontFamily="MaterialIcons" Size="18"
-                                                     Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                                     Color="{DynamicResource PackoAccentStrong}" />
                                 </Button.ImageSource>
                             </Button>
                         </VerticalStackLayout>
@@ -161,17 +161,17 @@
 
             <VerticalStackLayout IsVisible="{Binding HasLoadError}" Spacing="16" Padding="32">
                 <Label Text="{loc:Translate StartupLoadError}" HorizontalTextAlignment="Center"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                       TextColor="{DynamicResource PackoSecondaryText}" />
                 <Button Text="{loc:Translate Retry}" Clicked="OnRetryClicked"
-                        BackgroundColor="{StaticResource PackoAccentLight}" TextColor="{StaticResource PackoWhite}"
+                        BackgroundColor="{DynamicResource PackoAccent}" TextColor="{StaticResource PackoWhite}"
                         CornerRadius="18" Padding="24,12" HorizontalOptions="Center" />
             </VerticalStackLayout>
 
             <VerticalStackLayout IsVisible="{Binding ShowTripUnavailable}" Spacing="16" Padding="32">
                 <Label Text="{loc:Translate TripUnavailable}" HorizontalTextAlignment="Center"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                       TextColor="{DynamicResource PackoSecondaryText}" />
                 <Button Text="{loc:Translate BackToTrips}" Command="{Binding BackToTripsCommand}"
-                        BackgroundColor="{StaticResource PackoAccentLight}" TextColor="{StaticResource PackoWhite}"
+                        BackgroundColor="{DynamicResource PackoAccent}" TextColor="{StaticResource PackoWhite}"
                         CornerRadius="18" Padding="24,12" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </VerticalStackLayout>

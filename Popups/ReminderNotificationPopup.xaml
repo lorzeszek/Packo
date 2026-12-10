@@ -15,7 +15,7 @@
                 <VerticalStackLayout Spacing="10">
                     <Label x:Name="ReminderTitleLabel" FontSize="16" FontAttributes="Bold" LineBreakMode="WordWrap" />
                     <Label x:Name="MessageLabel" FontSize="15" LineBreakMode="WordWrap"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                           TextColor="{DynamicResource PackoSecondaryText}" />
                 </VerticalStackLayout>
             </ScrollView>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,2,0,0">

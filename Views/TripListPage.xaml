@@ -11,7 +11,7 @@
                 x:Name="TripListView"
                 Title="{Binding Title}"
                 Shell.NavBarIsVisible="True"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+                BackgroundColor="{DynamicResource PackoPageBackground}">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -29,17 +29,17 @@
         <VerticalStackLayout IsVisible="{Binding IsLoading}" Spacing="12"
                              HorizontalOptions="Center" VerticalOptions="Center">
             <ActivityIndicator IsRunning="{Binding IsLoading}" WidthRequest="36" HeightRequest="36"
-                               Color="{StaticResource PackoAccentLight}" />
+                               Color="{DynamicResource PackoAccent}" />
             <Label Text="{loc:Translate StartupLoadingTrips}" HorizontalTextAlignment="Center"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                   TextColor="{DynamicResource PackoSecondaryText}" />
         </VerticalStackLayout>
 
         <VerticalStackLayout IsVisible="{Binding HasLoadError}" Spacing="16" Padding="32"
                              HorizontalOptions="Center" VerticalOptions="Center">
             <Label Text="{loc:Translate StartupLoadError}" HorizontalTextAlignment="Center"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                   TextColor="{DynamicResource PackoSecondaryText}" />
             <Button Text="{loc:Translate Retry}" Command="{Binding RetryLoadCommand}"
-                    BackgroundColor="{StaticResource PackoAccentLight}" TextColor="{StaticResource PackoWhite}"
+                    BackgroundColor="{DynamicResource PackoAccent}" TextColor="{StaticResource PackoWhite}"
                     CornerRadius="18" Padding="24,12" HorizontalOptions="Center" />
         </VerticalStackLayout>
 
@@ -53,12 +53,12 @@
                 <Grid Padding="22,18,22,6" ColumnDefinitions="*,Auto" ColumnSpacing="16">
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{loc:Translate TripsEyebrow}" FontSize="11" CharacterSpacing="2.2"
-                               FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                               FontAttributes="Bold" TextColor="{DynamicResource PackoAccentStrong}" />
                         <Label Text="{Binding Title}" FontSize="29" FontAttributes="Bold"
                                SemanticProperties.HeadingLevel="Level1"
-                               TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                               TextColor="{DynamicResource PackoPrimaryText}" />
                         <Label Text="{loc:Translate TripsIntro}" FontSize="14" LineBreakMode="WordWrap"
-                               TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                               TextColor="{DynamicResource PackoSecondaryText}" />
                     </VerticalStackLayout>
                     <Button x:Name="LandscapePlanButton" Grid.Column="1" IsVisible="False" VerticalOptions="Center"
                             Text="{loc:Translate PlanTrip}" Command="{Binding AddTripCommand}"
@@ -73,12 +73,12 @@
                         </Border>
                         <Label Grid.Column="1" Text="{Binding Title}" FontSize="17" FontAttributes="Bold"
                                VerticalOptions="Center" SemanticProperties.HeadingLevel="Level2"
-                               TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                               TextColor="{DynamicResource PackoPrimaryText}" />
                         <Border Grid.Column="2" Padding="10,4" StrokeThickness="0" StrokeShape="RoundRectangle 10"
                                 VerticalOptions="Center"
-                                BackgroundColor="{AppThemeBinding Light={StaticResource PackoRaisedSurfaceLight}, Dark={StaticResource PackoRaisedSurfaceDark}}">
+                                BackgroundColor="{DynamicResource PackoRaisedSurface}">
                             <Label Text="{Binding Count}" FontSize="12" FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                                   TextColor="{DynamicResource PackoSecondaryText}" />
                         </Border>
                     </Grid>
                 </DataTemplate>
@@ -87,17 +87,17 @@
                 <VerticalStackLayout Padding="32" Spacing="14" VerticalOptions="Center"
                                      HorizontalOptions="Center">
                     <Border WidthRequest="76" HeightRequest="76" StrokeThickness="0"
-                            StrokeShape="RoundRectangle 26" BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}"
+                            StrokeShape="RoundRectangle 26" BackgroundColor="{DynamicResource PackoAccentSoft}"
                             HorizontalOptions="Center">
                         <Label Text="✈" FontSize="32" Rotation="-12" HorizontalTextAlignment="Center"
-                               VerticalTextAlignment="Center" TextColor="{StaticResource PackoAccentLight}" />
+                               VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccent}" />
                     </Border>
                     <Label Text="{loc:Translate NextAdventureWaiting}" FontSize="20" FontAttributes="Bold"
                            HorizontalTextAlignment="Center"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                           TextColor="{DynamicResource PackoPrimaryText}" />
                     <Label Text="{loc:Translate CreateTripToPack}"
                            FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                           TextColor="{DynamicResource PackoSecondaryText}" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
 
@@ -168,7 +168,7 @@
                                             Clicked="OnRemindersClicked" />
                                     <Border IsVisible="{Binding HasReminders}" InputTransparent="True" WidthRequest="8" HeightRequest="8"
                                             Margin="0,5,5,0" HorizontalOptions="End" VerticalOptions="Start" StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 4" BackgroundColor="{StaticResource PackoAccentLight}" />
+                                            StrokeShape="RoundRectangle 4" BackgroundColor="{DynamicResource PackoAccent}" />
                                     </Grid>
                                     <Button Text="&#xe3c9;" FontFamily="MaterialIcons" FontSize="22"
                                             IsVisible="{Binding CanManageTrip}"
@@ -197,7 +197,7 @@
         </CollectionView>
 
         <Border x:Name="PlanTripFooter" Grid.Row="1" Padding="20,10,20,16" StrokeThickness="0"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+                BackgroundColor="{DynamicResource PackoPageBackground}">
             <Button Text="{loc:Translate PlanTrip}" Command="{Binding AddTripCommand}"
                     ImageSource="{StaticResource TripPlanIcon}" Style="{StaticResource TripPlanButtonStyle}" />
         </Border>

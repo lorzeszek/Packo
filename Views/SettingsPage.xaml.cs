@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Packo.Helpers;
 using Packo.Models.Pages;
 using Packo.Popups;
 using Packo.Services;
@@ -27,6 +28,8 @@ public partial class SettingsPage : BasePage
         base.OnAppearing();
         if (_active) return;
         _active = true;
+        _viewModel.RefreshColorThemePreviews();
+        AppThemeManager.AppearanceChanged += OnAppearanceChanged;
         _viewModel.Premium.Activate();
         if (_viewModel.Session is INotifyPropertyChanged session) session.PropertyChanged += OnSessionChanged;
         Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
@@ -37,11 +40,15 @@ public partial class SettingsPage : BasePage
     protected override void OnDisappearing()
     {
         _active = false;
+        AppThemeManager.AppearanceChanged -= OnAppearanceChanged;
+        _viewModel.IsColorThemeExpanded = false;
         Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
         if (_viewModel.Session is INotifyPropertyChanged session) session.PropertyChanged -= OnSessionChanged;
         _viewModel.Premium.Deactivate();
         base.OnDisappearing();
     }
+
+    private void OnAppearanceChanged(object? sender, EventArgs e) => _viewModel.RefreshColorThemePreviews();
 
     private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e) =>
         MainThread.BeginInvokeOnMainThread(async () =>

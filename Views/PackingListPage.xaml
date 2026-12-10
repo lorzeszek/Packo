@@ -9,7 +9,7 @@
                 x:Name="PackingListPageRoot"
                 x:DataType="viewmodels:PackingListViewModel"
                 Title="{Binding ListName}"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+                BackgroundColor="{DynamicResource PackoPageBackground}">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -20,16 +20,16 @@
     <Grid RowDefinitions="Auto,*,Auto">
         <VerticalStackLayout Grid.Row="0" Padding="22,20,22,14" Spacing="6">
             <Label Text="{loc:Translate PackingEyebrow}" FontSize="11" CharacterSpacing="2.1"
-                   FontAttributes="Bold" TextColor="{StaticResource PackoAccentLight}" />
+                   FontAttributes="Bold" TextColor="{DynamicResource PackoAccent}" />
             <Label Text="{Binding ListName}" FontSize="29" FontAttributes="Bold"
                    LineBreakMode="TailTruncation" MaxLines="2"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                   TextColor="{DynamicResource PackoPrimaryText}" />
             <Label Text="{Binding TripDestination}" IsVisible="{Binding HasTripDestination}"
                    FontSize="17" FontAttributes="Bold" LineBreakMode="WordWrap" MaxLines="2"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                   TextColor="{DynamicResource PackoPrimaryText}" />
             <Label Text="{Binding TripDatesRange}" IsVisible="{Binding HasTripDates}"
                    FontSize="13" LineBreakMode="WordWrap"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                   TextColor="{DynamicResource PackoSecondaryText}" />
             <Label x:Name="PackingSyncStatus" IsVisible="False" FontSize="12" />
             <Label x:Name="PackingSyncNotice" IsVisible="False" FontSize="12"
                    Text="{loc:Translate PackingSyncConflict}" />
@@ -42,8 +42,8 @@
                 <Button Grid.Column="1" Text="{loc:Translate PackingSortButton}" Command="{Binding SelectSortCommand}"
                         IsEnabled="{Binding CanEditItems}" SemanticProperties.Hint="{loc:Translate PackingSortTitle}"
                         FontSize="13" FontAttributes="Bold" MinimumHeightRequest="44" Padding="12,0" CornerRadius="12"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentStrongDark}}">
+                        BackgroundColor="{DynamicResource PackoAccentSoft}"
+                        TextColor="{DynamicResource PackoAccentStrong}">
                     <Button.Triggers>
                         <DataTrigger TargetType="Button" Binding="{Binding SortMode}" Value="{x:Static helpers:PackingItemSortMode.PackedFirst}">
                             <Setter Property="Text" Value="{loc:Translate PackingSortPackedButton}" />
@@ -71,37 +71,37 @@
             <CollectionView.EmptyView>
                 <VerticalStackLayout Padding="30" Spacing="12" HorizontalOptions="Center" VerticalOptions="Center">
                     <Border WidthRequest="74" HeightRequest="74" StrokeThickness="0"
-                            StrokeShape="RoundRectangle 25" BackgroundColor="{StaticResource PackoAccentSoftLight}"
+                            StrokeShape="RoundRectangle 25" BackgroundColor="{DynamicResource PackoAccentSoft}"
                             HorizontalOptions="Center">
                         <Label Text="✓" FontSize="34" FontAttributes="Bold" HorizontalTextAlignment="Center"
-                               VerticalTextAlignment="Center" TextColor="{StaticResource PackoAccentLight}" />
+                               VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccent}" />
                     </Border>
                     <Label Text="{loc:Translate ListReady}" FontSize="19" FontAttributes="Bold"
                            HorizontalTextAlignment="Center"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                           TextColor="{DynamicResource PackoPrimaryText}" />
                     <Label Text="{loc:Translate AddFirstItem}"
                            FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                           TextColor="{DynamicResource PackoSecondaryText}" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="PackingItem">
                     <Border Margin="20,5" Padding="10,7" StrokeThickness="1"
-                            Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
+                            Stroke="{DynamicResource PackoBorder}"
                             StrokeShape="RoundRectangle 17"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
+                            BackgroundColor="{DynamicResource PackoSurface}">
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-                            <CheckBox IsChecked="{Binding IsPacked, Mode=OneWay}" Color="{StaticResource PackoAccentLight}"
+                            <CheckBox IsChecked="{Binding IsPacked, Mode=OneWay}" Color="{DynamicResource PackoAccent}"
                                       CheckedChanged="OnPackedChanged" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="{Binding Name}" FontSize="15"
                                    VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                    Opacity="{Binding IsPacked, Converter={StaticResource PackedOpacityConverter}}"
-                                   TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                                   TextColor="{DynamicResource PackoPrimaryText}" />
                             <Button Grid.Column="2" Text="{Binding Quantity}" FontSize="15" FontAttributes="Bold"
                                     MinimumWidthRequest="44" MinimumHeightRequest="44" HeightRequest="44" Padding="10,0" CornerRadius="12"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}"
-                                    TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentStrongDark}}"
+                                    BackgroundColor="{DynamicResource PackoAccentSoft}"
+                                    TextColor="{DynamicResource PackoAccentStrong}"
                                     SemanticProperties.Description="{loc:Translate EditPackingQuantity}"
                                     Command="{Binding BindingContext.EditQuantityCommand, Source={x:Reference PackingListView}}"
                                     CommandParameter="{Binding .}" />
@@ -118,11 +118,11 @@
         </CollectionView>
 
         <Border Grid.Row="2" Padding="16,10,16,16" StrokeThickness="0"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+                BackgroundColor="{DynamicResource PackoPageBackground}">
             <VerticalStackLayout Spacing="10" IsEnabled="{Binding CanEditItems}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Border Padding="12,2" StrokeThickness="1" Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
-                            StrokeShape="RoundRectangle 17" BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
+                    <Border Padding="12,2" StrokeThickness="1" Stroke="{DynamicResource PackoBorder}"
+                            StrokeShape="RoundRectangle 17" BackgroundColor="{DynamicResource PackoSurface}">
                         <Entry Placeholder="{loc:Translate AddItemPlaceholder}" ReturnType="Done"
                                Text="{Binding NewItemName, Mode=TwoWay}" FontSize="15">
                             <Entry.Behaviors>
@@ -132,7 +132,7 @@
                     </Border>
                     <Button Grid.Column="1" Text="+" FontSize="25" FontAttributes="Bold"
                             WidthRequest="56" HeightRequest="56" Padding="0" CornerRadius="18"
-                            BackgroundColor="{StaticResource PackoAccentLight}" TextColor="{StaticResource PackoWhite}"
+                            BackgroundColor="{DynamicResource PackoAccent}" TextColor="{StaticResource PackoWhite}"
                             Command="{Binding AddItemCommand}" />
                 </Grid>
                 <Button Text="{loc:Translate GeneratePackingList}" Command="{Binding GeneratePackingListCommand}"
@@ -141,8 +141,8 @@
                         HeightRequest="48" CornerRadius="15" />
                 <Button Text="{loc:Translate CopyPackingList}" Command="{Binding CopyPackingListCommand}"
                         IsVisible="{Binding CanCopyPackingList}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentStrongDark}}"
+                        BackgroundColor="{DynamicResource PackoAccentSoft}"
+                        TextColor="{DynamicResource PackoAccentStrong}"
                         FontSize="14" FontAttributes="Bold" HeightRequest="48" CornerRadius="15" />
             </VerticalStackLayout>
         </Border>

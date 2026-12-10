@@ -11,13 +11,13 @@
             <VerticalStackLayout Spacing="7">
                 <Label x:Name="TitleLabel" Text="{loc:Translate PlacesAddManual}" Style="{StaticResource PackoPopupTitleStyle}" />
                 <Label x:Name="PlaceNameLabel" IsVisible="False" FontSize="15" MaxLines="2" LineBreakMode="TailTruncation"
-                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                       TextColor="{DynamicResource PackoSecondaryText}" />
             </VerticalStackLayout>
             <Grid x:Name="NoteForm" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="8">
                 <Label Text="{loc:Translate PlacesNote}" Style="{StaticResource PackoFieldCaptionStyle}" />
                 <Border Grid.Row="1" Padding="10,8" StrokeThickness="1" StrokeShape="RoundRectangle 14"
-                        Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoControlBorderDark}}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoWhite}, Dark={StaticResource PackoInsetSurfaceDeepDark}}">
+                        Stroke="{DynamicResource PackoControlBorder}"
+                        BackgroundColor="{DynamicResource PackoFieldBackground}">
                     <Editor x:Name="NoteEditor" AutomationId="PlaceNoteEditor" MaxLength="500" AutoSize="Disabled"
                             MinimumHeightRequest="100" VerticalOptions="Fill" VerticalTextAlignment="Start"
                             Placeholder="{loc:Translate PlacesNotePlaceholder}" BackgroundColor="Transparent" />
@@ -32,8 +32,8 @@
                     <Entry x:Name="AddressEntry" MaxLength="250" MinimumHeightRequest="48" Placeholder="{loc:Translate PlacesAddress}" />
                     <Label Text="{loc:Translate PlacesNote}" Style="{StaticResource PackoFieldCaptionStyle}" />
                     <Border Padding="10,8" StrokeThickness="1" StrokeShape="RoundRectangle 14"
-                            Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoControlBorderDark}}"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource PackoWhite}, Dark={StaticResource PackoInsetSurfaceDeepDark}}">
+                            Stroke="{DynamicResource PackoControlBorder}"
+                            BackgroundColor="{DynamicResource PackoFieldBackground}">
                         <Editor x:Name="ManualNoteEditor" AutomationId="ManualPlaceNoteEditor" MaxLength="500"
                                 HeightRequest="140" AutoSize="Disabled" VerticalTextAlignment="Start"
                                 Placeholder="{loc:Translate PlacesNotePlaceholder}" BackgroundColor="Transparent" />
@@ -42,7 +42,7 @@
                     <Entry x:Name="WebsiteEntry" Keyboard="Url" MaxLength="2000" TextChanged="OnInputChanged"
                            Placeholder="https://" MinimumHeightRequest="48" />
                     <Label x:Name="UrlError" Text="{loc:Translate PlacesInvalidUrl}" IsVisible="False" FontSize="12"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                           TextColor="{DynamicResource PackoAccentStrong}" />
                 </VerticalStackLayout>
             </ScrollView>
             <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">

@@ -9,7 +9,7 @@
                 x:Class="Packo.Views.DocsPage"
                 x:Name="DocsPageRoot"
                 Title="{loc:Translate TabDocs}"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+                BackgroundColor="{DynamicResource PackoPageBackground}">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -19,12 +19,12 @@
     <Grid RowDefinitions="Auto,*,Auto">
         <VerticalStackLayout Grid.Row="0" Padding="22,20,22,14" Spacing="6">
             <Label Text="{loc:Translate DocsEyebrow}" FontSize="11" CharacterSpacing="1.6"
-                   FontAttributes="Bold" TextColor="{StaticResource PackoAccentLight}" />
+                   FontAttributes="Bold" TextColor="{DynamicResource PackoAccent}" />
             <Label Text="{loc:Translate TabDocs}" FontSize="29" FontAttributes="Bold"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                   TextColor="{DynamicResource PackoPrimaryText}" />
             <Label Text="{loc:Translate DocsIntro}"
                    FontSize="14" LineBreakMode="WordWrap"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                   TextColor="{DynamicResource PackoSecondaryText}" />
         </VerticalStackLayout>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Docs}" SelectionMode="None"
@@ -32,45 +32,45 @@
             <CollectionView.EmptyView>
                 <VerticalStackLayout Padding="30" Spacing="13" HorizontalOptions="Center" VerticalOptions="Center">
                     <Border WidthRequest="76" HeightRequest="76" StrokeThickness="0"
-                            StrokeShape="RoundRectangle 25" BackgroundColor="{StaticResource PackoAccentSoftLight}"
+                            StrokeShape="RoundRectangle 25" BackgroundColor="{DynamicResource PackoAccentSoft}"
                             HorizontalOptions="Center">
                         <Label Text="▤" FontSize="34" HorizontalTextAlignment="Center"
-                               VerticalTextAlignment="Center" TextColor="{StaticResource PackoAccentLight}" />
+                               VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccent}" />
                     </Border>
                     <Label Text="{loc:Translate NoDocs}" FontSize="19" FontAttributes="Bold"
                            HorizontalTextAlignment="Center"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                           TextColor="{DynamicResource PackoPrimaryText}" />
                     <Label Text="{loc:Translate AddPdfs}"
                            FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                           TextColor="{DynamicResource PackoSecondaryText}" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="TripDocument">
                     <Border Margin="20,6" Padding="12" StrokeThickness="1"
-                            Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
+                            Stroke="{DynamicResource PackoBorder}"
                             StrokeShape="RoundRectangle 18"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
+                            BackgroundColor="{DynamicResource PackoSurface}">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                             <Border WidthRequest="48" HeightRequest="52" StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource PackoAccentSoftLight}"
+                                    StrokeShape="RoundRectangle 14" BackgroundColor="{DynamicResource PackoAccentSoft}"
                                     VerticalOptions="Center">
                                 <Label Text="PDF" FontSize="11" FontAttributes="Bold"
                                        HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
-                                       TextColor="{StaticResource PackoAccentStrongLight}" />
+                                       TextColor="{DynamicResource PackoAccentStrong}" />
                             </Border>
 
                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
                                 <Label Text="{Binding FileName}" FontSize="14" FontAttributes="Bold"
                                        LineBreakMode="TailTruncation"
-                                       TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                                       TextColor="{DynamicResource PackoPrimaryText}" />
                                 <Label Text="{Binding AddedAtDisplay}" FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                                       TextColor="{DynamicResource PackoSecondaryText}" />
                             </VerticalStackLayout>
 
                             <views:DeleteIconButton Grid.Column="2" VerticalOptions="Center"
-                                                    SurfaceColor="{AppThemeBinding Light={StaticResource PackoRaisedSurfaceLight}, Dark={StaticResource PackoSubtleSurfaceDark}}"
+                                                    SurfaceColor="{DynamicResource PackoInputSurface}"
                                                     ActionDescription="{loc:Translate DeleteDocument}"
                                                     Command="{Binding BindingContext.DeleteDocumentCommand, Source={x:Reference DocsPageRoot}}"
                                                     CommandParameter="{Binding .}" />
@@ -87,9 +87,9 @@
         </CollectionView>
 
         <Border Grid.Row="2" Padding="20,10,20,16" StrokeThickness="0"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+                BackgroundColor="{DynamicResource PackoPageBackground}">
             <Button Text="{loc:Translate AddDocument}" Command="{Binding AddDocumentCommand}"
-                    BackgroundColor="{StaticResource PackoAccentLight}" TextColor="{StaticResource PackoWhite}"
+                    BackgroundColor="{DynamicResource PackoAccent}" TextColor="{StaticResource PackoWhite}"
                     FontSize="16" FontAttributes="Bold" CornerRadius="18"
                     HeightRequest="56" Padding="20,12" HorizontalOptions="Fill" />
         </Border>

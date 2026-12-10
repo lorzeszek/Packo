@@ -11,43 +11,43 @@
         <VerticalStackLayout Spacing="16">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
                 <Border WidthRequest="46" HeightRequest="46" StrokeThickness="0"
-                        StrokeShape="RoundRectangle 15" BackgroundColor="{StaticResource PackoAccentSoftLight}">
+                        StrokeShape="RoundRectangle 15" BackgroundColor="{DynamicResource PackoAccentSoft}">
                     <Label Text="✓" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center"
-                           VerticalTextAlignment="Center" TextColor="{StaticResource PackoAccentLight}" />
+                           VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccent}" />
                 </Border>
                 <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
                     <Label x:Name="TitleLabel" Text="{loc:Translate SuggestedList}" FontSize="19" FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                           TextColor="{DynamicResource PackoPrimaryText}" />
                     <Label Text="{loc:Translate SelectItemsToAdd}" FontSize="13"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                           TextColor="{DynamicResource PackoSecondaryText}" />
                 </VerticalStackLayout>
             </Grid>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Button Text="{loc:Translate SelectAll}" Clicked="OnSelectAllClicked"
-                        BackgroundColor="{StaticResource PackoAccentSoftLight}" TextColor="{StaticResource PackoAccentStrongLight}"
+                        BackgroundColor="{DynamicResource PackoAccentSoft}" TextColor="{DynamicResource PackoAccentStrong}"
                         FontSize="12" FontAttributes="Bold" CornerRadius="13" Padding="8,10" />
                 <Button Grid.Column="1" Text="{loc:Translate DeselectAll}" Clicked="OnDeselectAllClicked"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoSubtleSurfaceLight}, Dark={StaticResource PackoSubtleSurfaceDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}"
+                        BackgroundColor="{DynamicResource PackoSubtleSurface}"
+                        TextColor="{DynamicResource PackoPrimaryText}"
                         FontSize="12" FontAttributes="Bold" CornerRadius="13" Padding="8,10" />
             </Grid>
 
-            <Border Padding="8" StrokeThickness="1" Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
-                    StrokeShape="RoundRectangle 18" BackgroundColor="{AppThemeBinding Light={StaticResource PackoWhite}, Dark={StaticResource PackoInsetSurfaceDeepDark}}">
+            <Border Padding="8" StrokeThickness="1" Stroke="{DynamicResource PackoBorder}"
+                    StrokeShape="RoundRectangle 18" BackgroundColor="{DynamicResource PackoFieldBackground}">
                 <CollectionView ItemsSource="{Binding Items}" HeightRequest="300" SelectionMode="None">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Padding="5,2">
-                                <CheckBox IsChecked="{Binding IsSelected}" Color="{StaticResource PackoAccentLight}"
+                                <CheckBox IsChecked="{Binding IsSelected}" Color="{DynamicResource PackoAccent}"
                                           VerticalOptions="Center" />
                                 <Label Grid.Column="1" Text="{Binding Name}" FontSize="14"
                                        VerticalTextAlignment="Center" LineBreakMode="WordWrap"
-                                       TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                                       TextColor="{DynamicResource PackoPrimaryText}" />
                                 <Button Grid.Column="2" Text="{Binding Quantity}"
                                         Clicked="OnQuantityClicked" MinimumHeightRequest="44" MinimumWidthRequest="44"
                                         Padding="8,0" FontSize="14" BackgroundColor="Transparent"
-                                        TextColor="{StaticResource PackoAccentLight}"
+                                        TextColor="{DynamicResource PackoAccent}"
                                         SemanticProperties.Description="{loc:Translate EditPackingQuantity}" />
                             </Grid>
                         </DataTemplate>

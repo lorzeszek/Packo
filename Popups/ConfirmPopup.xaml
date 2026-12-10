@@ -13,7 +13,7 @@
 
             <Label x:Name="MessageLabel" FontSize="14"
                    HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+                   TextColor="{DynamicResource PackoSecondaryText}" />
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
                 <Button x:Name="CancelButton" Clicked="OnCancelClicked"

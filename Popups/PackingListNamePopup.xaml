@@ -16,8 +16,8 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="{loc:Translate PackingListName}" Style="{StaticResource PackoFieldCaptionStyle}" />
                 <Border Padding="12,0" StrokeThickness="1" StrokeShape="RoundRectangle 14"
-                        Stroke="{AppThemeBinding Light={StaticResource PackoControlBorderLight}, Dark={StaticResource PackoControlBorderDark}}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoRaisedSurfaceLight}, Dark={StaticResource PackoRaisedSurfaceDark}}">
+                        Stroke="{DynamicResource PackoControlBorder}"
+                        BackgroundColor="{DynamicResource PackoRaisedSurface}">
                     <Entry x:Name="NameEntry" Completed="OnSaveClicked"
                            ReturnType="Done" MinimumHeightRequest="48"
                            SemanticProperties.Description="{loc:Translate PackingListName}" />

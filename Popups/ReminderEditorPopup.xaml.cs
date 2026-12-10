@@ -80,8 +80,7 @@ public partial class ReminderEditorPopup : Popup<ReminderEditorResult?>
             var button = new Button { Text = (i == selected ? "✓  " : "") + S[keys[i]],
                 Style = (Style)Application.Current!.Resources["ReminderChoiceButtonStyle"] };
             if (i == selected)
-                button.SetAppThemeColor(Button.BackgroundColorProperty,
-                    (Color)Application.Current.Resources["PackoAccentSoftLight"], (Color)Application.Current.Resources["PackoAccentSoftDark"]);
+                button.SetDynamicResource(Button.BackgroundColorProperty, "PackoAccentSoft");
             button.Clicked += (_, _) => { apply(index); UpdateFields(); CloseChoice(); };
             ChoiceOptions.Children.Add(button);
         }

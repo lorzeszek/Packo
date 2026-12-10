@@ -27,8 +27,8 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="local:ReminderListItem">
                                 <Border Padding="12" StrokeShape="RoundRectangle 16"
-                                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoRaisedSurfaceLight}, Dark={StaticResource PackoRaisedSurfaceDark}}"
-                                        Stroke="{AppThemeBinding Light={StaticResource PackoControlBorderLight}, Dark={StaticResource PackoControlBorderDark}}">
+                                        BackgroundColor="{DynamicResource PackoRaisedSurface}"
+                                        Stroke="{DynamicResource PackoControlBorder}">
                                     <VerticalStackLayout Spacing="6">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                             <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold"
@@ -40,9 +40,9 @@
                                         <Label Text="{Binding When}" FontSize="14" FontAttributes="Bold" LineBreakMode="WordWrap" />
                                         <Label Text="{Binding Summary}" Style="{StaticResource PackoFieldCaptionStyle}" LineBreakMode="WordWrap" />
                                         <Border Padding="8,4" StrokeThickness="0" StrokeShape="RoundRectangle 8" HorizontalOptions="Start"
-                                                BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}">
+                                                BackgroundColor="{DynamicResource PackoAccentSoft}">
                                             <Label Text="{Binding ShortState}" FontSize="11" LineBreakMode="WordWrap"
-                                                   TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                                   TextColor="{DynamicResource PackoAccentStrong}" />
                                         </Border>
                                     </VerticalStackLayout>
                                 </Border>
@@ -88,11 +88,11 @@
        </Grid>
        <HorizontalStackLayout x:Name="UpdatingPanel" Grid.Row="1" IsVisible="False" Spacing="10" HorizontalOptions="Center">
            <ActivityIndicator x:Name="UpdatingIndicator" WidthRequest="22" HeightRequest="22"
-                Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                Color="{DynamicResource PackoAccentStrong}" />
            <Label Text="{loc:Translate ReminderUpdating}" Style="{StaticResource PackoFieldCaptionStyle}" VerticalOptions="Center" />
        </HorizontalStackLayout>
        <Label x:Name="MutationError" Grid.Row="2" IsVisible="False" FontSize="13" LineBreakMode="WordWrap"
-              TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+              TextColor="{DynamicResource PackoAccentStrong}" />
       </Grid>
     </Border>
 </toolkit:Popup>

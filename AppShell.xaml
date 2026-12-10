@@ -7,15 +7,15 @@
     xmlns:loc="clr-namespace:Packo.Extensions"
     FlyoutBehavior="Disabled"
     Title="TravelSet"
-    Shell.BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}"
-    Shell.ForegroundColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}"
-    Shell.TitleColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}"
+    Shell.BackgroundColor="{DynamicResource PackoPageBackground}"
+    Shell.ForegroundColor="{DynamicResource PackoPrimaryText}"
+    Shell.TitleColor="{DynamicResource PackoPrimaryText}"
     Shell.NavBarHasShadow="False"
-    Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}"
-    Shell.TabBarForegroundColor="{AppThemeBinding Light={StaticResource PackoShellAccentLight}, Dark={StaticResource PackoAccentDark}}"
-    Shell.TabBarTitleColor="{AppThemeBinding Light={StaticResource PackoShellAccentLight}, Dark={StaticResource PackoAccentDark}}"
-    Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource PackoShellUnselectedLight}, Dark={StaticResource PackoShellUnselectedDark}}"
-    Shell.DisabledColor="{AppThemeBinding Light={StaticResource PackoShellDisabledLight}, Dark={StaticResource PackoShellDisabledDark}}">
+    Shell.TabBarBackgroundColor="{DynamicResource PackoSurface}"
+    Shell.TabBarForegroundColor="{DynamicResource PackoShellAccent}"
+    Shell.TabBarTitleColor="{DynamicResource PackoShellAccent}"
+    Shell.TabBarUnselectedColor="{DynamicResource PackoShellUnselected}"
+    Shell.DisabledColor="{DynamicResource PackoShellDisabled}">
 
     <Shell.TitleView>
         <views:ShellHeaderView />

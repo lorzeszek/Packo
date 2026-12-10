@@ -6,7 +6,7 @@
              xmlns:converters="clr-namespace:Packo.Converters"
              x:Class="Packo.Views.ShellHeaderView"
              x:DataType="viewmodels:ShellHeaderViewModel"
-             BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}"
+             BackgroundColor="{DynamicResource PackoPageBackground}"
              MinimumHeightRequest="52">
 
     <ContentView.Resources>
@@ -16,50 +16,50 @@
     </ContentView.Resources>
 
     <Grid Padding="16,4" ColumnDefinitions="*,Auto" ColumnSpacing="12"
-          BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+          BackgroundColor="{DynamicResource PackoPageBackground}">
         <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
             <Border WidthRequest="34" HeightRequest="34" StrokeThickness="0"
-                    StrokeShape="RoundRectangle 12" BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}">
+                    StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource PackoAccentSoft}">
                 <Label Text="✈" FontSize="17" HorizontalTextAlignment="Center"
-                       VerticalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource PackoAccentLight}, Dark={StaticResource PackoAccentDark}}" />
+                       VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccent}" />
             </Border>
             <Label Text="TravelSet" FontSize="20" FontAttributes="Bold" VerticalTextAlignment="Center"
-                   TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                   TextColor="{DynamicResource PackoPrimaryText}" />
         </HorizontalStackLayout>
 
         <Button Grid.Column="1" Text="{loc:Translate Login}"
                 Command="{Binding LoginWithGoogleCommand}"
                 IsVisible="{Binding Session.IsAuthenticated, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentLight}, Dark={StaticResource PackoShellAccentLight}}"
+                BackgroundColor="{DynamicResource PackoPrimaryButtonBackground}"
                 TextColor="{StaticResource PackoWhite}" CornerRadius="14" Padding="16,7"
                 MinimumHeightRequest="40" FontSize="13" FontAttributes="Bold"
                 VerticalOptions="Center" />
 
         <Border Grid.Column="1" IsVisible="{Binding Session.IsAuthenticated, Converter={StaticResource BoolToVisibilityConverter}}"
                 Padding="8,4,5,4" StrokeThickness="1"
-                Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
+                Stroke="{DynamicResource PackoBorder}"
                 StrokeShape="RoundRectangle 16"
-                BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
+                BackgroundColor="{DynamicResource PackoSurface}">
             <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="7" VerticalOptions="Center">
                 <Border WidthRequest="28" HeightRequest="28" StrokeThickness="0"
-                        StrokeShape="RoundRectangle 10" BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}">
+                        StrokeShape="RoundRectangle 10" BackgroundColor="{DynamicResource PackoAccentSoft}">
                     <Grid>
                         <Image Source="{Binding Session.AvatarUrl}" Aspect="AspectFill"
                                IsVisible="{Binding Session.HasAvatar}" />
                         <Label Text="{Binding Session.UserInitial}" FontSize="12" FontAttributes="Bold"
                                HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
                                IsVisible="{Binding Session.HasAvatar, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"
-                               TextColor="{AppThemeBinding Light={StaticResource PackoAccentLight}, Dark={StaticResource PackoAccentDark}}" />
+                               TextColor="{DynamicResource PackoAccent}" />
                     </Grid>
                 </Border>
                 <Button Grid.Column="1" Text="{loc:Translate Logout}" Command="{Binding LogoutCommand}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}"
+                        BackgroundColor="{DynamicResource PackoAccentSoft}"
+                        TextColor="{DynamicResource PackoAccentStrong}"
                         CornerRadius="12" Padding="10,5" MinimumHeightRequest="40"
                         ContentLayout="Left,5" FontSize="12" FontAttributes="Bold">
                     <Button.ImageSource>
                         <FontImageSource Glyph="&#xe879;" FontFamily="MaterialIcons" Size="16"
-                                         Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
+                                         Color="{DynamicResource PackoAccentStrong}" />
                     </Button.ImageSource>
                 </Button>
             </Grid>

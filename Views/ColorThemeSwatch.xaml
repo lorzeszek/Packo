@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Packo.ViewModels"
+             x:Class="Packo.Views.ColorThemeSwatch"
+             x:DataType="viewmodels:ColorThemeOption"
+             WidthRequest="80" HeightRequest="22" InputTransparent="True"
+             AutomationProperties.IsInAccessibleTree="False">
+    <Border Padding="0" StrokeThickness="1" Stroke="{DynamicResource PackoControlBorder}"
+            StrokeShape="RoundRectangle 6">
+        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="0">
+            <BoxView Color="{Binding PreviewBackground}" />
+            <BoxView Grid.Column="1" Color="{Binding PreviewSurface}" />
+            <BoxView Grid.Column="2" Color="{Binding PreviewAccent}" />
+            <BoxView Grid.Column="3" Color="{Binding PreviewText}" />
+        </Grid>
+    </Border>
+</ContentView>

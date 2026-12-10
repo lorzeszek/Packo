@@ -5,17 +5,17 @@
              xmlns:vm="clr-namespace:Packo.ViewModels"
              x:Class="Packo.Views.PremiumPage" x:DataType="vm:PremiumViewModel"
              Title="Premium"
-             BackgroundColor="{AppThemeBinding Light={StaticResource PackoPageBackgroundLight}, Dark={StaticResource PackoPageBackgroundDark}}">
+             BackgroundColor="{DynamicResource PackoPageBackground}">
     <ContentPage.Resources>
         <Style TargetType="Label">
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+            <Setter Property="TextColor" Value="{DynamicResource PackoPrimaryText}" />
             <Setter Property="FontFamily" Value="OpenSansRegular" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="LineBreakMode" Value="WordWrap" />
         </Style>
         <Style x:Key="OfferMuted" TargetType="Label">
             <Setter Property="FontFamily" Value="OpenSansRegular" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
+            <Setter Property="TextColor" Value="{DynamicResource PackoSecondaryText}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="LineBreakMode" Value="WordWrap" />
         </Style>
@@ -23,14 +23,14 @@
             <Setter Property="Padding" Value="16" />
             <Setter Property="StrokeShape" Value="RoundRectangle 20" />
             <Setter Property="StrokeThickness" Value="1" />
-            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}" />
+            <Setter Property="Stroke" Value="{DynamicResource PackoBorder}" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource PackoSurface}" />
         </Style>
         <Style x:Key="OfferIcon" TargetType="Label">
             <Setter Property="FontFamily" Value="MaterialIcons" />
             <Setter Property="FontSize" Value="24" />
             <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PackoAccentLight}, Dark={StaticResource PackoAccentDark}}" />
+            <Setter Property="TextColor" Value="{DynamicResource PackoAccent}" />
         </Style>
     </ContentPage.Resources>
     <ScrollView>
@@ -49,9 +49,9 @@
                         Command="{Binding RefreshCommand}" SemanticProperties.Description="{loc:Translate PremiumRefresh}"
                         AutomationId="RefreshPremiumAccessButton" WidthRequest="44" HeightRequest="44" Padding="0"
                         CornerRadius="12" BackgroundColor="Transparent"
-                        TextColor="{AppThemeBinding Light={StaticResource PackoAccentLight}, Dark={StaticResource PackoAccentDark}}" />
+                        TextColor="{DynamicResource PackoAccent}" />
             </Grid>
-            <ActivityIndicator IsRunning="{Binding IsWorking}" IsVisible="{Binding IsWorking}" Color="{StaticResource PackoAccentLight}" />
+            <ActivityIndicator IsRunning="{Binding IsWorking}" IsVisible="{Binding IsWorking}" Color="{DynamicResource PackoAccent}" />
             <Label Text="{Binding Message}" IsVisible="{Binding HasMessage}" Style="{StaticResource OfferMuted}" HorizontalTextAlignment="Center" />
             <Border Style="{StaticResource OfferCard}">
                 <VerticalStackLayout Spacing="15">
@@ -75,9 +75,9 @@
                 <Border Style="{StaticResource OfferCard}" SemanticProperties.Description="{loc:Translate PremiumMonthlyPlan}">
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding MonthlySelected}" Value="True">
-                            <Setter Property="Stroke" Value="{StaticResource PackoAccentLight}" />
+                            <Setter Property="Stroke" Value="{DynamicResource PackoAccent}" />
                             <Setter Property="StrokeThickness" Value="2" />
-                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PackoAccentSoft}" />
                         </DataTrigger>
                     </Border.Triggers>
                     <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectMonthlyCommand}" /></Border.GestureRecognizers>
@@ -95,14 +95,14 @@
                 <Border Style="{StaticResource OfferCard}" SemanticProperties.Description="{loc:Translate PremiumAnnualPlan}">
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding AnnualSelected}" Value="True">
-                            <Setter Property="Stroke" Value="{StaticResource PackoAccentLight}" />
+                            <Setter Property="Stroke" Value="{DynamicResource PackoAccent}" />
                             <Setter Property="StrokeThickness" Value="2" />
-                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource PackoAccentSoft}" />
                         </DataTrigger>
                     </Border.Triggers>
                     <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectAnnualCommand}" /></Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="8">
-                        <Border Padding="9,4" HorizontalOptions="Start" StrokeThickness="0" StrokeShape="RoundRectangle 9" BackgroundColor="{StaticResource PackoAccentLight}">
+                        <Border Padding="9,4" HorizontalOptions="Start" StrokeThickness="0" StrokeShape="RoundRectangle 9" BackgroundColor="{DynamicResource PackoAccent}">
                             <Label Text="{Binding SavingsText}" TextColor="White" FontAttributes="Bold" FontSize="11" />
                         </Border>
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
@@ -123,7 +123,7 @@
                 </Border>
                 <Button Text="{loc:Translate PremiumChoosePlan}" Clicked="OnChoosePremiumClicked" AutomationId="ChoosePremiumPlanButton"
                         HeightRequest="52" CornerRadius="16" FontAttributes="Bold" FontSize="16"
-                        BackgroundColor="{StaticResource PackoAccentLight}" TextColor="White" />
+                        BackgroundColor="{DynamicResource PackoAccent}" TextColor="White" />
                 <Label Text="{Binding SelectedPriceText}" FontSize="13" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                 <Label Text="{loc:Translate PremiumOfferPreviewShort}" Style="{StaticResource OfferMuted}" HorizontalTextAlignment="Center" />
                 <Label Text="{loc:Translate PremiumGooglePlayTerms}" Style="{StaticResource OfferMuted}" FontSize="11" HorizontalTextAlignment="Center" />

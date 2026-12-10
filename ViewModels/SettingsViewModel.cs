@@ -37,6 +37,21 @@ public partial class SettingsViewModel : BaseViewModel
     [ObservableProperty]
     private string? selectedTheme;
 
+    public IReadOnlyList<ColorThemeOption> ColorThemeOptions { get; } =
+        AppColorThemes.All.Select(theme => new ColorThemeOption(theme)).ToArray();
+
+    [ObservableProperty]
+    public partial ColorThemeOption SelectedColorTheme { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ColorThemeDropdownIcon))]
+    [NotifyPropertyChangedFor(nameof(ColorThemeDropdownHint))]
+    public partial bool IsColorThemeExpanded { get; set; }
+
+    public string ColorThemeDropdownIcon => IsColorThemeExpanded ? "⌃" : "⌄";
+    public string ColorThemeDropdownHint => LocalizationResourceManager.Instance[
+        IsColorThemeExpanded ? "CloseColorThemes" : "SelectColorTheme"];
+
     public SettingsViewModel(ILocalUserService localUserService, ISupabaseService supabase, ISessionService sessionService, IPackingItemRepository packingItemRepository, ITripRepository tripRepository, IGoogleAuthService googleAuthService,
         TripReminderService reminders, ITripListPreloadService tripPreload, IWeatherPreloadService weatherPreload, IDocumentPreloadService documentPreload,
         PremiumViewModel premium) : base(localUserService, supabase, sessionService, packingItemRepository, tripRepository, googleAuthService)
@@ -45,6 +60,8 @@ public partial class SettingsViewModel : BaseViewModel
         Premium = premium;
         RefreshThemeOptions();
         AppThemeManager.ApplySavedTheme();
+        SelectedColorTheme = ColorThemeOptions.First(option => option.Id == AppThemeManager.GetSavedColorTheme());
+        SelectedColorTheme.IsSelected = true;
         SelectedLanguage = LocalizationResourceManager.Instance.CurrentLanguage == "pl" ? "Polski" : "English";
         LocalizationResourceManager.Instance.PropertyChanged += OnLanguageChanged;
     }
@@ -131,10 +148,36 @@ public partial class SettingsViewModel : BaseViewModel
         LocalizationResourceManager.Instance.SetLanguage(value);
     }
 
+    [RelayCommand]
+    private void ToggleColorTheme() => IsColorThemeExpanded = !IsColorThemeExpanded;
+
+    [RelayCommand]
+    private void SelectColorTheme(ColorThemeOption? option)
+    {
+        if (option is null)
+            return;
+
+        AppThemeManager.SetColorTheme(option.Id);
+        SelectedColorTheme = option;
+        foreach (var item in ColorThemeOptions)
+            item.IsSelected = item == option;
+        IsColorThemeExpanded = false;
+    }
+
+    public void RefreshColorThemePreviews()
+    {
+        foreach (var option in ColorThemeOptions)
+            option.Refresh();
+    }
+
     private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (string.IsNullOrEmpty(e.PropertyName))
+        {
             RefreshThemeOptions();
+            RefreshColorThemePreviews();
+            OnPropertyChanged(nameof(ColorThemeDropdownHint));
+        }
     }
 
     private void RefreshThemeOptions()

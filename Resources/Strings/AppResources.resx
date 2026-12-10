@@ -451,4 +451,14 @@
   <data name="PremiumOfferPreviewShort" xml:space="preserve"><value>Offer preview · purchases coming soon</value></data>
   <data name="PremiumOfferPreview" xml:space="preserve"><value>This is an offer preview. Purchases will be available soon. You haven’t been charged.</value></data>
   <data name="PremiumGooglePlayTerms" xml:space="preserve"><value>When purchases launch, payment will be through Google Play. The subscription renews automatically; cancel anytime in Google Play.</value></data>
+  <data name="AppearanceMode" xml:space="preserve"><value>Appearance mode</value></data>
+  <data name="SelectAppearanceMode" xml:space="preserve"><value>Select an appearance mode</value></data>
+  <data name="SelectColorTheme" xml:space="preserve"><value>Choose a color theme</value></data>
+  <data name="CloseColorThemes" xml:space="preserve"><value>Close color themes</value></data>
+  <data name="ColorThemeSelected" xml:space="preserve"><value>Selected</value></data>
+  <data name="ColorThemeWarm" xml:space="preserve"><value>Warm</value></data>
+  <data name="ColorThemeOcean" xml:space="preserve"><value>Ocean</value></data>
+  <data name="ColorThemeForest" xml:space="preserve"><value>Forest</value></data>
+  <data name="ColorThemeLavender" xml:space="preserve"><value>Lavender</value></data>
+  <data name="ColorThemeRose" xml:space="preserve"><value>Rose</value></data>
 </root>
