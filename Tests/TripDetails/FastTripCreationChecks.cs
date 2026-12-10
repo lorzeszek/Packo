@@ -230,7 +230,7 @@ internal static class FastTripCreationChecks
             await Release.Task;
             return await remote.AddTripAsync(trip);
         }
-        public Task UpdateTripAsync(TripDTO trip) => remote.UpdateTripAsync(trip);
+        public Task UpdateTripAsync(TripDTO trip, bool deferRemoteSync = false) => remote.UpdateTripAsync(trip);
         public Task DeleteTripAsync(TripDTO trip) => remote.DeleteTripAsync(trip);
     }
 }

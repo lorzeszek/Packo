@@ -6,6 +6,9 @@ using Packo.Services.Interfaces;
 using Packo.ViewModels;
 using System.ComponentModel;
 
+await TripTimestampTransportChecks.RunAsync();
+TripTimestampChecks.Run();
+
 var nearest = Trip(1, 10, "Nearest", DateTime.Today);
 var later = Trip(2, 20, "Selected", DateTime.Today.AddDays(60));
 var past = Trip(3, 30, "Past", DateTime.Today.AddDays(-60));
@@ -92,6 +95,7 @@ TripGroupingChecks.Run();
 await CompletedTripChecks.RunAsync();
 await TripCreationChecks.RunAsync();
 await FastTripCreationChecks.RunAsync();
+await FastTripEditChecks.RunAsync();
 
 static TripDTO Trip(int localId, int remoteId, string destination, DateTime start) => new()
 {

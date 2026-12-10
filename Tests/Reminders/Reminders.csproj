@@ -17,6 +17,7 @@
     <Compile Include="../../Models/SQLite/SQLiteUser.cs" Link="SQLiteUser.cs" />
     <Compile Include="../../Repositories/Models/SQLitePendingTripChange.cs" Link="SQLitePendingTripChange.cs" />
     <Compile Include="../../Messages/TripDataChangedMessage.cs" Link="TripDataChangedMessage.cs" />
+    <Compile Include="../../Messages/TripUpdatedMessage.cs" Link="TripUpdatedMessage.cs" />
     <Compile Include="../../Messages/PackingSyncMessage.cs" Link="PackingSyncMessage.cs" />
     <Compile Include="../../Messages/LogoutCompletedMessage.cs" Link="LogoutCompletedMessage.cs" />
     <Compile Include="../../Helpers/ReminderSchedule.cs" Link="ReminderSchedule.cs" />

@@ -28,6 +28,8 @@ namespace Packo.Services
                 ((WeatherPreloadService)recipient).Invalidate());
             WeakReferenceMessenger.Default.Register<TripDataChangedMessage>(this, (recipient, _) =>
                 ((WeatherPreloadService)recipient).Invalidate());
+            WeakReferenceMessenger.Default.Register<TripUpdatedMessage>(this, (recipient, _) =>
+                ((WeatherPreloadService)recipient).Invalidate());
         }
 
         public async Task PrefetchAsync()

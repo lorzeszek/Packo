@@ -6,6 +6,7 @@ using Newtonsoft.Json.Linq;
 namespace Packo.Models.Supabase
 {
     [Table("Trip")]
+    [Newtonsoft.Json.JsonConverter(typeof(Packo.Helpers.TripSupabaseJsonConverter))]
     public class TripSupabase : BaseModel, INotifyPropertyChanged
     {
         [PrimaryKey("Id", false)]

@@ -1,5 +1,9 @@
 ﻿using Packo.Models.Enums;
 
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace Packo.Models.DTO
 {
     public class TripDTO
@@ -11,7 +15,9 @@ namespace Packo.Models.DTO
         public bool IsJoinedTrip { get; set; }
         public List<TripParticipant> Participants { get; set; } = [];
         public DateTime CreatedDate { get; set; }
+        [JsonConverter(typeof(TripWallTimeJsonConverter))]
         public DateTime? StartDate { get; set; }
+        [JsonConverter(typeof(TripWallTimeJsonConverter))]
         public DateTime? EndDate { get; set; }
         public string? TimeZoneId { get; set; }
         public string Destination { get; set; } = string.Empty;
@@ -31,6 +37,24 @@ namespace Packo.Models.DTO
             copy.SelectedTransportTypes = [.. SelectedTransportTypes];
             copy.Participants = [.. Participants];
             return copy;
+        }
+    }
+
+    // Trip schedule values are clock readings in TimeZoneId, not UTC instants.
+    public sealed class TripWallTimeJsonConverter : JsonConverter<DateTime?>
+    {
+        internal static DateTime Parse(string value) =>
+            DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.None).DateTime;
+
+        public override DateTime? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            reader.TokenType == JsonTokenType.Null ? null : Parse(reader.GetString()!);
+
+        public override void Write(Utf8JsonWriter writer, DateTime? value, JsonSerializerOptions options)
+        {
+            if (value is { } time)
+                writer.WriteStringValue(DateTime.SpecifyKind(time, DateTimeKind.Unspecified));
+            else
+                writer.WriteNullValue();
         }
     }
 

@@ -190,6 +190,8 @@ namespace Packo.ViewModels
 
         public void UpdateFromTrip(TripDTO trip)
         {
+            if (trip.RemoteTripId > 0)
+                TripModel.RemoteTripId = trip.RemoteTripId;
             TripModel.Destination = trip.Destination;
             TripModel.AdultsCount = trip.AdultsCount;
             TripModel.ChildrenAges = trip.ChildrenAges.ToList();

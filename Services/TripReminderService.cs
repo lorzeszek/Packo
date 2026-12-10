@@ -38,6 +38,11 @@ public sealed class TripReminderService
     {
         (_db, _session, _supabase, _trips, _scheduler) = (db, session, supabase, trips, scheduler);
         WeakReferenceMessenger.Default.Register<TripReminderService, TripDataChangedMessage>(this, (s, message) => { _ = s.RefreshSafeAsync(); });
+        WeakReferenceMessenger.Default.Register<TripReminderService, TripUpdatedMessage>(this, (s, message) =>
+        {
+            if (message.Trip.LocalUserId == s.Scope)
+                _ = s.RefreshSafeAsync(localOnly: true);
+        });
         WeakReferenceMessenger.Default.Register<TripReminderService, PackingSyncMessage>(this, (s, m) =>
         { if (m.AccessRevoked || m.RemoteTripId == 0) _ = s.RefreshSafeAsync(); });
         WeakReferenceMessenger.Default.Register<TripReminderService, LogoutCompletedMessage>(this, (s, message) => { _ = s.ResetAfterLogoutAsync(); });
@@ -177,9 +182,9 @@ public sealed class TripReminderService
         await RefreshSafeAsync();
     }
 
-    public async Task RefreshSafeAsync(bool force = true)
+    public async Task RefreshSafeAsync(bool force = true, bool localOnly = false)
     {
-        try { await RefreshAsync(force); }
+        try { await RefreshAsync(force, localOnly); }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Reminder refresh: {ex.GetType().Name}"); }
     }
 
@@ -198,7 +203,7 @@ public sealed class TripReminderService
         await RefreshSafeAsync();
     }
 
-    public async Task RefreshAsync(bool force = true)
+    public async Task RefreshAsync(bool force = true, bool localOnly = false)
     {
         await _gate.WaitAsync();
         try
@@ -239,7 +244,7 @@ public sealed class TripReminderService
                 _channels.Clear();
                 _channelAccount = null;
             }
-            if (_session.IsAuthenticated && Connectivity.Current.NetworkAccess == NetworkAccess.Internet
+            if (!localOnly && _session.IsAuthenticated && Connectivity.Current.NetworkAccess == NetworkAccess.Internet
                 && (force || DateTimeOffset.UtcNow - _lastSync > TimeSpan.FromSeconds(10)))
             {
                 try

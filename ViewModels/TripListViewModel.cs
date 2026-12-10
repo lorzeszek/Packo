@@ -122,6 +122,20 @@ namespace Packo.ViewModels
 
             WeakReferenceMessenger.Default.Register<TripDataChangedMessage>(this, (_, _) => _isDirty = true);
 
+            WeakReferenceMessenger.Default.Register<TripListViewModel, TripUpdatedMessage>(this, (recipient, message) =>
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    if (message.Trip.LocalUserId != recipient.Session.LocalUserId)
+                        return;
+                    if (recipient.Trips.FirstOrDefault(x => message.MatchesTrip(x.TripModel)) is { } trip)
+                    {
+                        trip.UpdateFromTrip(message.Trip);
+                        recipient.RefreshTripSchedules(forceSort: true);
+                    }
+                });
+            });
+
             WeakReferenceMessenger.Default.Register<PackingProgressChangedMessage>(this, (_, message) =>
             {
                 MainThread.BeginInvokeOnMainThread(() =>
@@ -573,7 +587,17 @@ namespace Packo.ViewModels
             await _tripRepository.SyncPendingChangesAsync();
         }
 
-        private void OnTripChangedWhileAway(TripDTO trip, string operation) => _isDirty = true;
+        private void OnTripChangedWhileAway(TripDTO trip, string operation)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (operation == "UPDATE" && !trip.IsInTrash && _isLoaded
+                    && Trips.Any(x => x.TripModel.RemoteTripId == trip.RemoteTripId))
+                    OnTripChanged(trip, operation);
+                else
+                    _isDirty = true;
+            });
+        }
 
         private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {

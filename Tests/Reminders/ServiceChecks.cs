@@ -82,8 +82,17 @@ internal static class ServiceChecks
             await service.RefreshAsync();
             Check(scheduler.Items.Count == 2, "Returning to an account restores only its own schedules");
             localTrip.EndDate = DateTime.Today.AddDays(1); await db.UpdateAsync(localTrip);
-            await service.RefreshAsync();
-            Check(scheduler.Items.Count == 0, "Offline shortening of a trip cancels now-invalid alarms");
+            var rescheduled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            void OnRescheduled() => rescheduled.TrySetResult(true);
+            service.Changed += OnRescheduled;
+            var requestsDuringEdit = 0;
+            remote.Client.Respond = (_, _) => { requestsDuringEdit++; return Task.FromResult(new Response("{}")); };
+            Connectivity.Current.NetworkAccess = NetworkAccess.Internet;
+            WeakReferenceMessenger.Default.Send(new Packo.Messages.TripUpdatedMessage(Packo.Repositories.Local.LocalTripRepository.ToTrip(localTrip)));
+            await rescheduled.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            service.Changed -= OnRescheduled;
+            Check(scheduler.Items.Count == 0 && requestsDuringEdit == 0,
+                "A local trip edit cancels now-invalid alarms without starting network requests");
             localTrip.EndDate = DateTime.Today.AddDays(10); localTrip.RemoteTripId = 100; await db.UpdateAsync(localTrip);
             trip.RemoteTripId = 100;
             Connectivity.Current.NetworkAccess = NetworkAccess.Internet;

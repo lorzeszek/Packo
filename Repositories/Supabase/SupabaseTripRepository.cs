@@ -116,7 +116,7 @@ namespace Packo.Repositories.Supabase
             }
         }
 
-        public async Task UpdateTripAsync(TripDTO trip)
+        public async Task UpdateTripAsync(TripDTO trip, bool deferRemoteSync = false)
         {
             try
             {

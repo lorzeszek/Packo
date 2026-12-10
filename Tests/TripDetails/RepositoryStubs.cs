@@ -73,11 +73,6 @@ namespace Packo.Services.Interfaces
     }
 }
 
-namespace Supabase.Realtime
-{
-    public sealed class RealtimeChannel { public void Unsubscribe() { } }
-}
-
 namespace Packo.Helpers
 {
     public static class RealtimeSubscriptionHelper

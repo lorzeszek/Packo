@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
     <PackageReference Include="Supabase.Postgrest" Version="4.1.0" />
+    <PackageReference Include="Supabase.Realtime" Version="7.2.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     <Compile Include="../../Repositories/Supabase/SupabaseTripRepository.cs" Link="SupabaseTripRepository.cs" />
@@ -27,6 +28,7 @@
     <Compile Include="../../Models/DTO/TripDocumentDTO.cs" Link="TripDocumentDTO.cs" />
     <Compile Include="../../Models/Supabase/TripItemsStatsSupabase.cs" Link="TripItemsStatsSupabase.cs" />
     <Compile Include="../../Helpers/TripSchedule.cs" Link="TripSchedule.cs" />
+    <Compile Include="../../Helpers/TripSupabaseJsonConverter.cs" Link="TripSupabaseJsonConverter.cs" />
     <Compile Include="../../Helpers/Mappers.cs" Link="Mappers.cs" />
     <Compile Include="../../Models/Enums/TripStatus.cs" Link="TripStatus.cs" />
     <Compile Include="../../ViewModels/TripSetupViewModel.cs" Link="TripSetupViewModel.cs" />
@@ -51,6 +53,7 @@
     <Compile Include="../../Repositories/Models/TripWithStats.cs" Link="TripWithStats.cs" />
     <Compile Include="../../Services/Interfaces/ITripListPreloadService.cs" Link="ITripListPreloadService.cs" />
     <Compile Include="../../Messages/TripDataChangedMessage.cs" Link="TripDataChangedMessage.cs" />
+    <Compile Include="../../Messages/TripUpdatedMessage.cs" Link="TripUpdatedMessage.cs" />
     <Compile Include="../../Messages/TripCoverChangedMessage.cs" Link="TripCoverChangedMessage.cs" />
     <Compile Include="../../Messages/PackingProgressChangedMessage.cs" Link="PackingProgressChangedMessage.cs" />
     <Compile Include="../../Messages/LoginCompletedMessage.cs" Link="LoginCompletedMessage.cs" />

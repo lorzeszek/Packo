@@ -242,7 +242,7 @@ internal static class TripScheduleChecks
         public TripDTO? Added { get; private set; }
         public TripDTO? Updated { get; private set; }
         public Task<int> AddTripAsync(TripDTO trip, bool deferRemoteSync = false) { Added = trip; return Task.FromResult(1); }
-        public Task UpdateTripAsync(TripDTO trip) { Updated = trip; return Task.CompletedTask; }
+        public Task UpdateTripAsync(TripDTO trip, bool deferRemoteSync = false) { Updated = trip; return Task.CompletedTask; }
         public Task DeleteTripAsync(TripDTO trip) => Task.CompletedTask;
     }
     private sealed class Classification : ITripClassificationService

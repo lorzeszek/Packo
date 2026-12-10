@@ -23,6 +23,8 @@ namespace Packo.Services
                 recipient.Invalidate());
             WeakReferenceMessenger.Default.Register<TripListPreloadService, PackingProgressChangedMessage>(this, (recipient, message) =>
                 recipient.UpdatePackingProgress(message));
+            WeakReferenceMessenger.Default.Register<TripListPreloadService, TripUpdatedMessage>(this, (recipient, message) =>
+                recipient.UpdateTrip(message));
         }
 
         public async Task PrefetchAsync()
@@ -97,6 +99,24 @@ namespace Packo.Services
                 if (_cachedRequest is { IsFaulted: false, IsCanceled: false } request)
                     _cachedRequest = WithPackingProgressAsync(request, message);
             }
+        }
+
+        private void UpdateTrip(TripUpdatedMessage message)
+        {
+            lock (_gate)
+            {
+                if (_cachedRequest is { IsFaulted: false, IsCanceled: false } request)
+                    _cachedRequest = WithUpdatedTripAsync(request, message);
+            }
+        }
+
+        private static async Task<IReadOnlyList<TripWithStats>> WithUpdatedTripAsync(
+            Task<IReadOnlyList<TripWithStats>> request, TripUpdatedMessage message)
+        {
+            var trips = await request.ConfigureAwait(false);
+            return trips.Select(entry => message.MatchesTrip(entry.Trip)
+                ? new TripWithStats(message.Trip.CopyForEditing(), entry.PackingSummary)
+                : entry).ToList();
         }
 
         private static async Task<IReadOnlyList<TripWithStats>> WithPackingProgressAsync(

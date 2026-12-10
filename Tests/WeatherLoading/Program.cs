@@ -73,6 +73,10 @@ trips.Source = () => Task.FromResult<IReadOnlyList<string>>(["Kraków"]);
 WeakReferenceMessenger.Default.Send(new TripDataChangedMessage());
 Check((await preload.GetWeatherAsync()).Forecasts.Single().Destination == "Kraków",
     "Trip changes invalidate weather independently of the Trips view model");
+trips.Source = () => Task.FromResult<IReadOnlyList<string>>(["Warszawa"]);
+WeakReferenceMessenger.Default.Send(new TripUpdatedMessage(new TripDTO()));
+Check((await preload.GetWeatherAsync()).Forecasts.Single().Destination == "Warszawa",
+    "A trip metadata edit also refreshes weather without invalidating the Trips feed");
 trips.Source = () => Task.FromResult<IReadOnlyList<string>>([]);
 WeakReferenceMessenger.Default.Send(new LogoutCompletedMessage());
 Check((await preload.GetWeatherAsync()).Forecasts.Count == 0,

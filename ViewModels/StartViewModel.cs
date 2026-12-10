@@ -6,6 +6,8 @@ using Packo.Services;
 using Packo.Views;
 using Packo.Models.DTO;
 using System.Globalization;
+using CommunityToolkit.Mvvm.Messaging;
+using Packo.Messages;
 
 namespace Packo.ViewModels
 {
@@ -15,7 +17,7 @@ namespace Packo.ViewModels
         private readonly ITripListPreloadService _tripListPreloadService;
 
         private TripDTO? _selectedTrip;
-        private bool _showCreatedTrip;
+        private bool _skipNextTripReload;
 
         public IAsyncRelayCommand BackToTripsCommand { get; }
         public IAsyncRelayCommand RetryLoadCommand { get; }
@@ -130,6 +132,21 @@ namespace Packo.ViewModels
             RetryLoadCommand = new AsyncRelayCommand(() => LoadSelectedTripAsync(forceRefresh: true));
             Title = LocalizationResourceManager.Instance["TripDetails"];
             LocalizationResourceManager.Instance.PropertyChanged += OnLanguageChanged;
+            WeakReferenceMessenger.Default.Register<StartViewModel, TripUpdatedMessage>(this, (recipient, message) =>
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    if (recipient._selectedTrip is not { } selected || !message.MatchesTrip(selected)
+                        || message.Trip.LocalUserId != recipient.Session.LocalUserId)
+                        return;
+                    recipient.Trip?.UpdateFromTrip(message.Trip);
+                    recipient._skipNextTripReload = true;
+                    recipient.OnPropertyChanged(nameof(TripDestination));
+                    recipient.OnPropertyChanged(nameof(TripDatesRange));
+                    recipient.OnPropertyChanged(nameof(TripCountdown));
+                    recipient.OnPropertyChanged(nameof(TripDetailsSummary));
+                });
+            });
         }
 
         private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -148,7 +165,7 @@ namespace Packo.ViewModels
                 Trip = new TripViewModel(trip);
                 HasTrip = true;
                 HasLoadError = false;
-                _showCreatedTrip = query.TryGetValue("isNewTrip", out var isNewTrip) && isNewTrip is true;
+                _skipNextTripReload = query.TryGetValue("isNewTrip", out var isNewTrip) && isNewTrip is true;
             }
 
             return Task.CompletedTask;
@@ -167,9 +184,9 @@ namespace Packo.ViewModels
 
         public Task OnAppearingAsync()
         {
-            if (_showCreatedTrip)
+            if (_skipNextTripReload)
             {
-                _showCreatedTrip = false;
+                _skipNextTripReload = false;
                 IsDataLoaded = true;
                 return Task.CompletedTask;
             }

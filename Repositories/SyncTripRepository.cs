@@ -18,11 +18,7 @@ namespace Packo.Repositories
         private readonly ISessionService _sessionService;
         private readonly SemaphoreSlim _pendingSyncGate = new(1, 1);
 
-        public event Action<TripDTO, string>? TripChanged
-        {
-            add => _remote.TripChanged += value;
-            remove => _remote.TripChanged -= value;
-        }
+        public event Action<TripDTO, string>? TripChanged;
 
         public SyncTripRepository(ITripRepository local, ITripRepository remote, ISessionService sessionService, SQLiteAsyncConnection pendingDb)
         {
@@ -30,6 +26,47 @@ namespace Packo.Repositories
             _remote = remote;
             _sessionService = sessionService;
             _pendingDb = pendingDb;
+            if (_remote is not null)
+                _remote.TripChanged += OnRemoteTripChanged;
+        }
+
+        private async void OnRemoteTripChanged(TripDTO trip, string operation)
+        {
+            try
+            {
+                var account = _sessionService.UserId;
+                var localUserId = _sessionService.LocalUserId;
+                var knownTrip = false;
+                if (operation == "UPDATE")
+                {
+                    // A realtime acknowledgement can arrive after a newer local save.
+                    await _pendingDb.RunInTransactionAsync(db =>
+                    {
+                        var current = db.Table<SQLiteTrip>().FirstOrDefault(x =>
+                            x.LocalUserId == localUserId && x.RemoteTripId == trip.RemoteTripId);
+                        if (current is null)
+                            return;
+                        knownTrip = true;
+                        var pending = db.Table<SQLitePendingTripChange>().Where(x => x.LocalUserId == localUserId).ToList();
+                        if (!current.IsJoinedTrip && pending.Any(x => JsonSerializer.Deserialize<TripDTO>(x.TripJson)?.LocalTripId == current.LocalTripId))
+                            trip = Local.LocalTripRepository.ToTrip(current);
+                        else
+                        {
+                            trip.LocalTripId = current.LocalTripId;
+                            trip.LocalUserId = current.LocalUserId;
+                            trip.IsJoinedTrip = current.IsJoinedTrip;
+                            trip.Participants = Local.LocalTripRepository.ToTrip(current).Participants;
+                        }
+                    });
+                }
+                if (_sessionService.UserId == account && _sessionService.LocalUserId == localUserId)
+                {
+                    if (knownTrip && !trip.IsInTrash)
+                        WeakReferenceMessenger.Default.Send(new Packo.Messages.TripUpdatedMessage(trip.CopyForEditing()));
+                    TripChanged?.Invoke(trip, operation);
+                }
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Trip realtime update skipped: {ex}"); }
         }
 
         // Wyłączenie subskrypcji Realtime
@@ -67,21 +104,24 @@ namespace Packo.Repositories
 
         public async Task<bool> UpdateTripCoverAsync(TripDTO trip, CoverThemeType coverTheme)
         {
-            await _pendingSyncGate.WaitAsync();
-            try
+            TripDTO? updated = null;
+            await _pendingDb.RunInTransactionAsync(db =>
             {
                 if (_sessionService.LocalUserId != trip.LocalUserId || _sessionService.UserId != trip.RemoteUserId)
-                    return false;
-                // Read after any upload/edit finishes, so an AI result cannot restore
-                // a deleted trip or overwrite changes made while it was being selected.
-                var current = await _local.GetLocalTripAsync(trip.LocalTripId, trip.LocalUserId);
+                    return;
+                var row = db.Table<SQLiteTrip>().FirstOrDefault(x =>
+                    x.LocalTripId == trip.LocalTripId && x.LocalUserId == trip.LocalUserId);
+                var current = row is null ? null : Local.LocalTripRepository.ToTrip(row);
                 if (current is null || current.IsInTrash || current.CoverTheme == coverTheme)
-                    return false;
+                    return;
                 current.CoverTheme = coverTheme;
-                await UpdateTripCoreAsync(current);
-            }
-            finally { _pendingSyncGate.Release(); }
-            WeakReferenceMessenger.Default.Send(new Packo.Messages.TripDataChangedMessage());
+                SaveQueuedTrip(db, current);
+                updated = current;
+            });
+            if (updated is null)
+                return false;
+            WeakReferenceMessenger.Default.Send(new Packo.Messages.TripUpdatedMessage(updated.CopyForEditing()));
+            await SyncPendingChangesAsync();
             return true;
         }
 
@@ -202,66 +242,45 @@ namespace Packo.Repositories
             return localTrip;
         }
 
-        public async Task UpdateTripAsync(TripDTO trip)
+        public async Task UpdateTripAsync(TripDTO trip, bool deferRemoteSync = false)
         {
             if (trip.IsJoinedTrip)
                 throw new InvalidOperationException("Only the trip owner can edit a trip.");
-            await _pendingSyncGate.WaitAsync();
-            try
+            // A local edit must not wait behind an earlier network upload.
+            // Commit the row and its retry together, including edits made during creation.
+            await _pendingDb.RunInTransactionAsync(db =>
             {
-                var current = await ResolveRemoteIdentityAsync(trip);
-                // The form does not edit the cover. Its older snapshot must not
-                // undo an AI cover selected while the user was editing the trip.
-                if (current is not null)
-                    trip.CoverTheme = current.CoverTheme;
-                await UpdateTripCoreAsync(trip);
+                var current = db.Table<SQLiteTrip>().FirstOrDefault(x =>
+                    x.LocalTripId == trip.LocalTripId && x.LocalUserId == trip.LocalUserId);
+                if (current is null || current.IsInTrash || current.IsJoinedTrip
+                    || _sessionService.LocalUserId != trip.LocalUserId)
+                    throw new InvalidOperationException("The trip is no longer available for editing.");
+                trip.RemoteTripId = current.RemoteTripId ?? 0;
+                // Preserve a cover selected while the form was open.
+                trip.CoverTheme = current.CoverTheme;
+                SaveQueuedTrip(db, trip);
+            });
+            WeakReferenceMessenger.Default.Send(new Packo.Messages.TripUpdatedMessage(trip.CopyForEditing()));
+            if (!deferRemoteSync)
+            {
+                await SyncPendingChangesAsync();
+                await ResolveRemoteIdentityAsync(trip);
             }
-            finally { _pendingSyncGate.Release(); }
-            CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new Packo.Messages.TripDataChangedMessage());
         }
 
-        private async Task UpdateTripCoreAsync(TripDTO trip)
+        private static void SaveQueuedTrip(SQLiteConnection db, TripDTO trip)
         {
-            await _local.UpdateTripAsync(trip);
-
-            if (trip.RemoteTripId <= 0)
-            {
-                var changes = await _pendingDb.Table<SQLitePendingTripChange>()
-                    .Where(x => x.LocalUserId == trip.LocalUserId && x.Operation == "Add").ToListAsync();
-                var pending = changes.FirstOrDefault(x => JsonSerializer.Deserialize<TripDTO>(x.TripJson)?.LocalTripId == trip.LocalTripId)
-                    ?? new SQLitePendingTripChange { LocalUserId = trip.LocalUserId, Operation = "Add" };
-                pending.TripJson = JsonSerializer.Serialize(trip);
-                await _pendingDb.InsertOrReplaceAsync(pending);
-                return;
-            }
-
-            if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet && _sessionService.IsAuthenticated)
-            {
-                try
-                {
-                    await _remote.UpdateTripAsync(trip);
-                }
-                catch
-                {
-                    var pending = new SQLitePendingTripChange
-                    {
-                        LocalUserId = trip.LocalUserId,
-                        Operation = "Update",
-                        TripJson = JsonSerializer.Serialize(trip)
-                    };
-                    await _pendingDb.InsertAsync(pending);
-                }
-            }
-            else
-            {
-                var pending = new SQLitePendingTripChange
-                {
-                    LocalUserId = trip.LocalUserId,
-                    Operation = "Update",
-                    TripJson = JsonSerializer.Serialize(trip)
-                };
-                await _pendingDb.InsertAsync(pending);
-            }
+            db.Update(Local.LocalTripRepository.ToRow(trip));
+            var changes = db.Table<SQLitePendingTripChange>()
+                .Where(x => x.LocalUserId == trip.LocalUserId).ToList()
+                .Where(x => x.Operation is "Add" or "Update"
+                    && JsonSerializer.Deserialize<TripDTO>(x.TripJson)?.LocalTripId == trip.LocalTripId).ToList();
+            var pending = changes.FirstOrDefault() ?? new SQLitePendingTripChange { LocalUserId = trip.LocalUserId };
+            pending.Operation = trip.RemoteTripId > 0 ? "Update" : "Add";
+            pending.TripJson = JsonSerializer.Serialize(trip);
+            db.InsertOrReplace(pending);
+            foreach (var duplicate in changes.Skip(1))
+                db.Delete(duplicate);
         }
 
         private async Task<TripDTO?> ResolveRemoteIdentityAsync(TripDTO trip)
@@ -288,13 +307,18 @@ namespace Packo.Repositories
             var remoteUserId = _sessionService.UserId;
             var pendingChanges = await _pendingDb.Table<SQLitePendingTripChange>().Where(x => x.LocalUserId == localUserId)
                 .OrderBy(x => x.Id).ToListAsync();
-            var synced = false;
+            var syncedStructuralChange = false;
+            var queue = new Queue<SQLitePendingTripChange>(pendingChanges);
 
-            foreach (var change in pendingChanges)
+            while (queue.TryDequeue(out var queuedChange))
             {
                 if (_sessionService.LocalUserId != localUserId || _sessionService.UserId != remoteUserId
-                    || !_sessionService.IsAuthenticated)
+                    || !_sessionService.IsAuthenticated || Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
                     break;
+                // Edits can replace this queued snapshot while another request is in flight.
+                var change = await _pendingDb.FindAsync<SQLitePendingTripChange>(queuedChange.Id);
+                if (change is null)
+                    continue;
                 var tripDeserialized = JsonSerializer.Deserialize<TripDTO>(change.TripJson);
 
                 if (tripDeserialized == null)
@@ -310,19 +334,53 @@ namespace Packo.Repositories
                         case "Add":
                             var remoteTripId = await _remote.AddTripAsync(tripDeserialized!);
                             tripDeserialized.RemoteTripId = remoteTripId;
-                            await _local.UpdateTripAsync(tripDeserialized);
+                            syncedStructuralChange = true;
                             break;
                         case "Update":
                             await _remote.UpdateTripAsync(tripDeserialized!);
                             break;
                         case "Delete":
                             await _remote.DeleteTripAsync(tripDeserialized!);
+                            syncedStructuralChange = true;
                             break;
                     }
 
-                    // Po sukcesie – usuń z kolejki
-                    await _pendingDb.DeleteAsync(change);
-                    synced = true;
+                    SQLitePendingTripChange? followUp = null;
+                    TripDTO? uploadedTrip = null;
+                    await _pendingDb.RunInTransactionAsync(db =>
+                    {
+                        var current = db.Table<SQLiteTrip>().FirstOrDefault(x =>
+                            x.LocalTripId == tripDeserialized.LocalTripId && x.LocalUserId == localUserId);
+                        if (change.Operation == "Add" && current is not null)
+                        {
+                            // Assign only the server identity; the local fields may already be newer.
+                            current.RemoteTripId = tripDeserialized.RemoteTripId;
+                            current.RemoteUserId = remoteUserId;
+                            db.Update(current);
+                            uploadedTrip = Local.LocalTripRepository.ToTrip(current);
+                        }
+                        else if (change.Operation == "Update" && current is not null)
+                            uploadedTrip = Local.LocalTripRepository.ToTrip(current);
+                        var latest = db.Find<SQLitePendingTripChange>(change.Id);
+                        if (latest is null)
+                            return;
+                        if (latest.TripJson == change.TripJson && latest.Operation == change.Operation)
+                            db.Delete(latest);
+                        else
+                        {
+                            if (change.Operation == "Add" && uploadedTrip is not null)
+                            {
+                                latest.Operation = "Update";
+                                latest.TripJson = JsonSerializer.Serialize(uploadedTrip);
+                                db.Update(latest);
+                            }
+                            followUp = latest;
+                        }
+                    });
+                    if (uploadedTrip is not null)
+                        WeakReferenceMessenger.Default.Send(new Packo.Messages.TripUpdatedMessage(uploadedTrip));
+                    if (followUp is not null)
+                        queue.Enqueue(followUp);
                 }
                 catch (Exception ex)
                 {
@@ -331,7 +389,8 @@ namespace Packo.Repositories
                 }
             }
 
-            if (synced)
+            // Metadata updates already patched the visible trips and their cached stats.
+            if (syncedStructuralChange)
                 WeakReferenceMessenger.Default.Send(new Packo.Messages.TripDataChangedMessage());
         }
 
@@ -348,6 +407,11 @@ namespace Packo.Repositories
             var localUserId = _sessionService.LocalUserId ?? string.Empty;
             var account = _sessionService.UserId;
             var beforeRequest = await PackingStatsSnapshot.ReadAsync(_pendingDb, localUserId);
+            var pendingBeforeRequest = await _pendingDb.Table<SQLitePendingTripChange>()
+                .Where(x => x.LocalUserId == localUserId).ToListAsync();
+            var pendingTripIds = pendingBeforeRequest.Select(x => JsonSerializer.Deserialize<TripDTO>(x.TripJson)?.LocalTripId).ToHashSet();
+            var rowsBeforeRequest = (await _pendingDb.Table<SQLiteTrip>().Where(x => x.LocalUserId == localUserId).ToListAsync())
+                .ToDictionary(x => x.LocalTripId, x => JsonSerializer.Serialize(x));
             IReadOnlyList<TripWithStats> remoteTrips;
             try
             {
@@ -361,9 +425,12 @@ namespace Packo.Repositories
                 return await _local.GetActiveTripsWithStatsAsync();
 
             var removed = new List<int>();
+            var mergedTrips = new List<TripWithStats>();
             await _pendingDb.RunInTransactionAsync(db =>
             {
                 var cached = db.Table<SQLiteTrip>().Where(x => x.LocalUserId == localUserId).ToList();
+                var pendingNow = db.Table<SQLitePendingTripChange>().Where(x => x.LocalUserId == localUserId).ToList();
+                pendingTripIds.UnionWith(pendingNow.Select(x => JsonSerializer.Deserialize<TripDTO>(x.TripJson)?.LocalTripId));
                 foreach (var entry in remoteTrips)
                 {
                     var trip = entry.Trip;
@@ -372,12 +439,32 @@ namespace Packo.Repositories
                     trip.LocalTripId = row?.LocalTripId ?? 0;
                     trip.LocalUserId = localUserId;
                     trip.IsJoinedTrip = trip.RemoteUserId != account;
+                    // A cloud response may precede an offline edit or a save performed
+                    // while this request was running. Keep the durable local metadata.
+                    if (row is { IsJoinedTrip: false } && (pendingTripIds.Contains(row.LocalTripId)
+                        || rowsBeforeRequest.TryGetValue(row.LocalTripId, out var before)
+                            && before != JsonSerializer.Serialize(row)))
+                    {
+                        if (!row.IsInTrash)
+                        {
+                            if (row.RemoteTripId is not > 0)
+                            {
+                                row.RemoteTripId = trip.RemoteTripId;
+                                db.Update(row);
+                            }
+                            var localTrip = Local.LocalTripRepository.ToTrip(row);
+                            localTrip.Participants = trip.Participants;
+                            mergedTrips.Add(new TripWithStats(localTrip, entry.PackingSummary));
+                        }
+                        continue;
+                    }
                     var updated = Local.LocalTripRepository.ToRow(trip);
                     if (row is null)
                         db.Insert(updated);
                     else
                         db.Update(updated);
                     trip.LocalTripId = updated.LocalTripId;
+                    mergedTrips.Add(entry);
                 }
 
                 var visible = remoteTrips.ToDictionary(x => x.Trip.RemoteTripId, x => x.Trip.LocalTripId);
@@ -412,7 +499,7 @@ namespace Packo.Repositories
             foreach (var id in removed)
                 WeakReferenceMessenger.Default.Send(new Packo.Messages.PackingSyncMessage(id, AccessRevoked: true));
             var latest = await PackingStatsSnapshot.ReadAsync(_pendingDb, localUserId);
-            var result = latest.ApplyTo(remoteTrips, beforeRequest).ToList();
+            var result = latest.ApplyTo(mergedTrips, beforeRequest).ToList();
             var pendingLocalTrips = await _local.GetActiveTripsWithStatsAsync();
             if (_sessionService.LocalUserId != localUserId || _sessionService.UserId != account)
                 return await _local.GetActiveTripsWithStatsAsync();

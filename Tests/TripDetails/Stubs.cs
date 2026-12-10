@@ -112,7 +112,7 @@ namespace Packo.Repositories.Interfaces
         Task<bool> UpdateTripCoverAsync(TripDTO trip, Packo.Models.Enums.CoverThemeType coverTheme) => Task.FromResult(false);
         Task<TripDTO?> GetTripAsync(TripDTO trip) => Task.FromResult<TripDTO?>(trip);
         Task<TripDTO?> GetLocalTripAsync(int localTripId, string localUserId) => Task.FromResult<TripDTO?>(null);
-        Task UpdateTripAsync(TripDTO trip) => Task.CompletedTask;
+        Task UpdateTripAsync(TripDTO trip, bool deferRemoteSync = false) => Task.CompletedTask;
         Task<IReadOnlyList<TripWithStats>> GetActiveTripsWithStatsAsync()
             => Task.FromResult<IReadOnlyList<TripWithStats>>([]);
         Task DeleteLocalTrips() => Task.CompletedTask;

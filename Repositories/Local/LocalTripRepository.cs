@@ -99,7 +99,7 @@ namespace Packo.Repositories.Local
             return ToTrip(sqliteTrip);
         }
 
-        public async Task UpdateTripAsync(TripDTO trip)
+        public async Task UpdateTripAsync(TripDTO trip, bool deferRemoteSync = false)
         {
             var localTrip = ToRow(trip);
 

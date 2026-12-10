@@ -24,5 +24,9 @@
     <Compile Include="../../Messages/LoginCompletedMessage.cs" Link="LoginCompletedMessage.cs" />
     <Compile Include="../../Messages/LogoutCompletedMessage.cs" Link="LogoutCompletedMessage.cs" />
     <Compile Include="../../Messages/TripDataChangedMessage.cs" Link="TripDataChangedMessage.cs" />
+    <Compile Include="../../Messages/TripUpdatedMessage.cs" Link="TripUpdatedMessage.cs" />
+    <Compile Include="../../Models/DTO/TripDTO.cs" Link="TripDTO.cs" />
+    <Compile Include="../../Models/Enums/TripType.cs" Link="TripType.cs" />
+    <Compile Include="../../Models/Enums/CoverThemeType.cs" Link="CoverThemeType.cs" />
   </ItemGroup>
 </Project>

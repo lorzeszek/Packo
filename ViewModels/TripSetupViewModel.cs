@@ -369,12 +369,12 @@ namespace Packo.ViewModels
                 ["isNewTrip"] = true
             });
             // Both network requests start after the details page is visible.
-            CreationCompletion = Task.WhenAll(SyncCreatedTripAsync(), SelectCoverAsync(trip.CopyForEditing()));
+            CreationCompletion = Task.WhenAll(SyncTripsAsync(), SelectCoverAsync(trip.CopyForEditing()));
         }
 
         internal Task CreationCompletion { get; private set; } = Task.CompletedTask;
 
-        private async Task SyncCreatedTripAsync()
+        private async Task SyncTripsAsync()
         {
             try { await _tripRepository.SyncPendingChangesAsync(); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Trip upload deferred: {ex}"); }
@@ -398,7 +398,7 @@ namespace Packo.ViewModels
                 // A missing connection or optional cover must never fail trip creation.
                 System.Diagnostics.Debug.WriteLine($"Trip cover selection skipped: {ex}");
             }
-            await SyncCreatedTripAsync();
+            await SyncTripsAsync();
         }
 
         private async Task SaveTripAsync()
@@ -413,23 +413,22 @@ namespace Packo.ViewModels
             trip.ChildrenAges = ChildrenAge.ToList();
             trip.SelectedTransportTypes = SelectedTransportTypes.ToList();
             trip.TripType = SelectedTripTypeOption.Value;
-            Session.GlobalIsBusy = true;
             try
             {
-                await _tripRepository.UpdateTripAsync(trip);
+                await _tripRepository.UpdateTripAsync(trip, deferRemoteSync: true);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine($"Trip edit could not be saved locally: {ex}");
                 await ConfirmPopup.ShowMessageAsync(LocalizationResourceManager.Instance["Error"],
                     LocalizationResourceManager.Instance["SaveTripError"]);
                 return;
             }
-            finally
-            {
-                Session.GlobalIsBusy = false;
-            }
             await Shell.Current.GoToAsync("..");
+            EditCompletion = SyncTripsAsync();
         }
+
+        internal Task EditCompletion { get; private set; } = Task.CompletedTask;
 
         private bool CanCreateTrip()
             => !string.IsNullOrWhiteSpace(Destination)
