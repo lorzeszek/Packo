@@ -11,6 +11,10 @@
 
     <ContentPage.Resources>
         <ResourceDictionary>
+            <Style x:Key="SettingsSectionCardStyle" TargetType="Border" BasedOn="{StaticResource PackoCardBorderStyle}">
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 22" />
+            </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
@@ -26,8 +30,7 @@
                        TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
             </VerticalStackLayout>
 
-            <Border Padding="18" StrokeThickness="1" Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
-                    StrokeShape="RoundRectangle 22" BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
+            <Border Style="{StaticResource SettingsSectionCardStyle}">
                 <VerticalStackLayout Spacing="16">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
                         <Border WidthRequest="48" HeightRequest="48" StrokeThickness="0"
@@ -35,9 +38,8 @@
                             <Label Text="☼" FontSize="28" HorizontalTextAlignment="Center"
                                    VerticalTextAlignment="Center" TextColor="{StaticResource PackoAccentLight}" />
                         </Border>
-                        <Label Grid.Column="1" Text="{loc:Translate Appearance}" FontSize="18" FontAttributes="Bold"
-                               VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                        <Label Grid.Column="1" Text="{loc:Translate Appearance}" Style="{StaticResource PackoSectionTitleStyle}"
+                               VerticalOptions="Center" />
                     </Grid>
 
                     <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}" />
@@ -65,48 +67,38 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Padding="18" StrokeThickness="0" StrokeShape="RoundRectangle 22"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Premium" FontSize="20" FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+            <Border Style="{StaticResource SettingsSectionCardStyle}">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="Premium" Style="{StaticResource PackoSectionTitleStyle}" />
+                    <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}" />
                     <Label Text="{Binding Premium.SettingsDescription}" FontSize="14" LineBreakMode="WordWrap"
                            TextColor="{AppThemeBinding Light={StaticResource PackoSecondaryTextLight}, Dark={StaticResource PackoSecondaryTextDark}}" />
                     <Button Text="{Binding Premium.SettingsButtonLabel}" Clicked="OnPremiumClicked" AutomationId="SettingsPremiumButton"
-                            CornerRadius="14" MinimumHeightRequest="46" BackgroundColor="{StaticResource PackoAccentLight}" TextColor="White" />
+                            Style="{StaticResource PackoSecondaryActionButtonStyle}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border Padding="18" StrokeThickness="1"
-                    Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
-                    StrokeShape="RoundRectangle 22"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
+            <Border Style="{StaticResource SettingsSectionCardStyle}">
                 <VerticalStackLayout Spacing="16">
-                    <Label Text="{loc:Translate Support}" FontSize="18" FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                    <Label Text="{loc:Translate Support}" Style="{StaticResource PackoSectionTitleStyle}" />
                     <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}" />
                     <Button Text="{loc:Translate ReportIssue}" Clicked="OnReportIssueClicked" AutomationId="SettingsReportIssueButton"
-                            CornerRadius="14" MinimumHeightRequest="46"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}"
-                            TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                            Style="{StaticResource PackoSecondaryActionButtonStyle}" />
                     <Button Text="{loc:Translate RateUs}" Clicked="OnRateUsClicked" AutomationId="SettingsRateUsButton"
-                            CornerRadius="14" MinimumHeightRequest="46"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource PackoAccentSoftLight}, Dark={StaticResource PackoAccentSoftDark}}"
-                            TextColor="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                            Style="{StaticResource PackoSecondaryActionButtonStyle}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border Padding="18" StrokeThickness="1" IsVisible="{Binding Session.IsAuthenticated}"
-                    Stroke="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}"
-                    StrokeShape="RoundRectangle 22"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PackoSurfaceLight}, Dark={StaticResource PackoSurfaceDark}}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="{loc:Translate DeleteAccount}" FontSize="18" FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light=#B43C35, Dark=#FF9A92}" />
+            <Border Style="{StaticResource SettingsSectionCardStyle}" IsVisible="{Binding Session.IsAuthenticated}">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="{loc:Translate DeleteAccount}" Style="{StaticResource PackoSectionTitleStyle}" />
+                    <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource PackoBorderLight}, Dark={StaticResource PackoBorderDark}}" />
                     <Button Text="{loc:Translate DeleteAccount}" Command="{Binding DeleteAccountCommand}"
+                            Style="{StaticResource PackoActionButtonStyle}"
                             AutomationId="DeleteAccountButton" BackgroundColor="{AppThemeBinding Light=#B43C35, Dark=#A63731}"
-                            TextColor="White" CornerRadius="15" FontAttributes="Bold" MinimumHeightRequest="48" />
-                    <Label Text="{Binding DeleteAccountError}" FontSize="13" LineBreakMode="WordWrap"
+                            TextColor="White" />
+                    <Label Text="{Binding DeleteAccountError}" IsVisible="{Binding HasDeleteAccountError}"
+                           FontSize="13" LineBreakMode="WordWrap"
                            TextColor="{AppThemeBinding Light=#B43C35, Dark=#FF9A92}" />
                 </VerticalStackLayout>
             </Border>

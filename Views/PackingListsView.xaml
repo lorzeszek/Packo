@@ -14,10 +14,10 @@
                        VerticalOptions="Center" SemanticProperties.HeadingLevel="Level2" />
             </Grid>
             <Button x:Name="AddListButton" Text="{loc:Translate AddNamedPackingList}" Clicked="OnAddClicked"
-                    Margin="20,0" Style="{StaticResource PackoTripOutlineButtonStyle}">
+                    Margin="20,0" Style="{StaticResource PackoTripSecondaryButtonStyle}">
                 <Button.ImageSource>
                     <FontImageSource Glyph="&#xe145;" FontFamily="MaterialIcons" Size="20"
-                                     Color="{AppThemeBinding Light={StaticResource PackoPrimaryTextLight}, Dark={StaticResource PackoPrimaryTextDark}}" />
+                                     Color="{AppThemeBinding Light={StaticResource PackoAccentStrongLight}, Dark={StaticResource PackoAccentDark}}" />
                 </Button.ImageSource>
             </Button>
             <Label x:Name="EmptyLabel" Text="{loc:Translate NoNamedPackingLists}" IsVisible="False"

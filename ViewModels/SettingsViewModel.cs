@@ -21,7 +21,10 @@ public partial class SettingsViewModel : BaseViewModel
     public PremiumViewModel Premium { get; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDeleteAccountError))]
     private string? deleteAccountError;
+
+    public bool HasDeleteAccountError => !string.IsNullOrWhiteSpace(DeleteAccountError);
 
     public IReadOnlyList<string> LanguageOptions => LocalizationResourceManager.Instance.Languages;
 
