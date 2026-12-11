@@ -140,34 +140,11 @@
     <MauiImage Include="Resources\Images\Countries\italy.jpg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\big_city.png">
+    <!-- PNG masters stay in the repository; only optimized JPEGs ship in the app. -->
+    <MauiImage Include="Resources\Images\Covers\*.jpg" Resize="False">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\business_trip.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\camping.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\mountains_summer_01.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\mountains_summer_02.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\mountains_winter.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\road_trip.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\summer_beach_01.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\summer_beach_02.png">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </MauiImage>
-    <MauiImage Include="Resources\Images\Covers\weekend_city_break.png">
+    <MauiImage Include="Resources\Images\Covers\Thumbnails\*.jpg" Resize="False">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </MauiImage>
     <MauiAsset Include="Resources\Images\Countries\italy.webp">

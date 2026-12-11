@@ -337,16 +337,7 @@ namespace Packo.ViewModels
                     SelectedTransportTypes = SelectedTransportTypes.ToList(),
                     TripType = SelectedTripTypeOption.Value,
                     IsActive = EndDateTime > DateTime.Now,
-                    CoverTheme = SelectedTripTypeOption.Value switch
-                    {
-                        TripType.Business => CoverThemeType.business_trip,
-                        TripType.Camping => CoverThemeType.camping,
-                        TripType.RoadTrip => CoverThemeType.road_trip,
-                        TripType.WinterSports => CoverThemeType.mountains_winter,
-                        TripType.ActiveAndSport => CoverThemeType.mountains_summer_01,
-                        TripType.Sightseeing => CoverThemeType.weekend_city_break,
-                        _ => CoverThemeType.big_city
-                    }
+                    CoverTheme = CoverThemeResolver.ResolveFallback(SelectedTripTypeOption.Value)
                 };
 
                 trip.LocalTripId = await _tripRepository.AddTripAsync(trip, deferRemoteSync: true);
@@ -385,7 +376,7 @@ namespace Packo.ViewModels
             try
             {
                 var classification = await _tripClassificationService.ClassifyTripAsync(
-                    trip.Destination, trip.StartDate!.Value, trip.EndDate!.Value, trip.SelectedTransportTypes);
+                    trip.Destination, trip.StartDate!.Value, trip.EndDate!.Value, trip.SelectedTransportTypes, trip.TripType);
                 if (Enum.TryParse<CoverThemeType>(classification.CoverTheme, true, out var coverTheme)
                     && Enum.IsDefined(coverTheme)
                     && await _tripRepository.UpdateTripCoverAsync(trip, coverTheme))
@@ -404,6 +395,9 @@ namespace Packo.ViewModels
         private async Task SaveTripAsync()
         {
             var trip = _editingTrip!;
+            var coverContextChanged = !string.Equals(trip.Destination.Trim(), Destination.Trim(), StringComparison.OrdinalIgnoreCase)
+                || trip.StartDate?.Date != StartDateTime.Date || trip.EndDate?.Date != EndDateTime.Date
+                || trip.TripType != SelectedTripTypeOption.Value;
             trip.Destination = Destination.Trim();
             trip.StartDate = StartDateTime;
             trip.EndDate = EndDateTime;
@@ -425,7 +419,9 @@ namespace Packo.ViewModels
                 return;
             }
             await Shell.Current.GoToAsync("..");
-            EditCompletion = SyncTripsAsync();
+            EditCompletion = coverContextChanged
+                ? Task.WhenAll(SyncTripsAsync(), SelectCoverAsync(trip.CopyForEditing()))
+                : SyncTripsAsync();
         }
 
         internal Task EditCompletion { get; private set; } = Task.CompletedTask;

@@ -36,20 +36,18 @@ namespace Packo.ViewModels
         public bool IsShared => TripModel.IsJoinedTrip || TripModel.Participants.Any(x => !x.IsOwner);
         public IEnumerable<TripParticipant> ParticipantAvatars => TripModel.Participants
             .Where(x => TripModel.IsJoinedTrip || !x.IsOwner).OrderByDescending(x => x.IsOwner).Take(4);
-        public string CoverImageSource => TripModel.CoverTheme switch
+        private string CoverAssetName
         {
-            CoverThemeType.mountains_winter => "mountains_winter.png",
-            CoverThemeType.mountains_summer_01 => "mountains_summer_01.png",
-            CoverThemeType.mountains_summer_02 => "mountains_summer_02.png",
-            CoverThemeType.road_trip => "road_trip.png",
-            CoverThemeType.summer_beach_01 => "summer_beach_01.png",
-            CoverThemeType.summer_beach_02 => "summer_beach_02.png",
-            CoverThemeType.business_trip => "business_trip.png",
-            CoverThemeType.weekend_city_break => "weekend_city_break.png",
-            CoverThemeType.big_city => "big_city.png",
-            CoverThemeType.camping => "camping.png",
-            _ => "big_city.png"
-        };
+            get
+            {
+                // Existing trips adopt new purpose artwork without rewriting saved trip data.
+                var theme = CoverThemeResolver.HasDedicatedCover(TripModel.TripType)
+                    ? CoverThemeResolver.ResolveFallback(TripModel.TripType) : TripModel.CoverTheme;
+                return Enum.IsDefined(theme) ? theme.ToString() : nameof(CoverThemeType.big_city);
+            }
+        }
+        public string CoverImageSource => CoverAssetName + ".jpg";
+        public string CoverThumbnailSource => CoverAssetName + "_thumb.jpg";
 
         public string TripDatesRange => TripSchedule.FormatRange(TripModel.StartDate, TripModel.EndDate);
         public string TripDaysToGo => GetTripDaysToGo();
@@ -95,6 +93,7 @@ namespace Packo.ViewModels
                 {
                     recipient.TripModel.CoverTheme = message.CoverTheme;
                     recipient.OnPropertyChanged(nameof(CoverImageSource));
+                    recipient.OnPropertyChanged(nameof(CoverThumbnailSource));
                 });
             });
         }
@@ -206,6 +205,7 @@ namespace Packo.ViewModels
 
             OnPropertyChanged(nameof(Destination));
             OnPropertyChanged(nameof(CoverImageSource));
+            OnPropertyChanged(nameof(CoverThumbnailSource));
             _now = NowInTripZone();
             NotifyScheduleChanged();
         }

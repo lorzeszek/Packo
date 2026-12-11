@@ -112,7 +112,10 @@ namespace Packo.Repositories
                 var row = db.Table<SQLiteTrip>().FirstOrDefault(x =>
                     x.LocalTripId == trip.LocalTripId && x.LocalUserId == trip.LocalUserId);
                 var current = row is null ? null : Local.LocalTripRepository.ToTrip(row);
-                if (current is null || current.IsInTrash || current.CoverTheme == coverTheme)
+                if (current is null || current.IsInTrash || current.IsJoinedTrip || current.CoverTheme == coverTheme)
+                    return;
+                // A response for the old destination/date/purpose must not overwrite a newer edit.
+                if (!HasSameCoverContext(current, trip))
                     return;
                 current.CoverTheme = coverTheme;
                 SaveQueuedTrip(db, current);
@@ -256,8 +259,9 @@ namespace Packo.Repositories
                     || _sessionService.LocalUserId != trip.LocalUserId)
                     throw new InvalidOperationException("The trip is no longer available for editing.");
                 trip.RemoteTripId = current.RemoteTripId ?? 0;
-                // Preserve a cover selected while the form was open.
-                trip.CoverTheme = current.CoverTheme;
+                // Preserve a late cover only while its destination, dates and purpose still match.
+                trip.CoverTheme = HasSameCoverContext(Local.LocalTripRepository.ToTrip(current), trip)
+                    ? current.CoverTheme : Packo.Helpers.CoverThemeResolver.ResolveFallback(trip.TripType);
                 SaveQueuedTrip(db, trip);
             });
             WeakReferenceMessenger.Default.Send(new Packo.Messages.TripUpdatedMessage(trip.CopyForEditing()));
@@ -267,6 +271,11 @@ namespace Packo.Repositories
                 await ResolveRemoteIdentityAsync(trip);
             }
         }
+
+        private static bool HasSameCoverContext(TripDTO first, TripDTO second) =>
+            string.Equals(first.Destination.Trim(), second.Destination.Trim(), StringComparison.OrdinalIgnoreCase)
+            && first.StartDate?.Date == second.StartDate?.Date && first.EndDate?.Date == second.EndDate?.Date
+            && first.TripType == second.TripType;
 
         private static void SaveQueuedTrip(SQLiteConnection db, TripDTO trip)
         {

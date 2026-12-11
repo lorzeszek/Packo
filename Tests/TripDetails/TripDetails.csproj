@@ -42,6 +42,9 @@
     <Compile Include="../../Models/Supabase/PackingItemSupabase.cs" Link="PackingItemSupabase.cs" />
     <Compile Include="../../Services/Interfaces/IPackingSuggestionService.cs" Link="IPackingSuggestionService.cs" />
     <Compile Include="../../Services/Interfaces/ITripClassificationService.cs" Link="ITripClassificationService.cs" />
+    <Compile Include="../../Services/Interfaces/IAIService.cs" Link="IAIService.cs" />
+    <Compile Include="../../Services/TripClassificationService.cs" Link="TripClassificationService.cs" />
+    <Compile Include="../../Helpers/CoverThemeResolver.cs" Link="CoverThemeResolver.cs" />
     <Compile Include="../../Services/ResponseObjects/TripClassificationData.cs" Link="TripClassificationData.cs" />
     <Compile Include="../../ViewModels/StartViewModel.cs" Link="StartViewModel.cs" />
     <Compile Include="../../ViewModels/TripListViewModel.cs" Link="TripListViewModel.cs" />

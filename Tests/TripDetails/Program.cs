@@ -96,6 +96,7 @@ await CompletedTripChecks.RunAsync();
 await TripCreationChecks.RunAsync();
 await FastTripCreationChecks.RunAsync();
 await FastTripEditChecks.RunAsync();
+await TripCoverChecks.RunAsync();
 
 static TripDTO Trip(int localId, int remoteId, string destination, DateTime start) => new()
 {

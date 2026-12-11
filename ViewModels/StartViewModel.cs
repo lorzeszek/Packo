@@ -8,6 +8,7 @@ using Packo.Models.DTO;
 using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using Packo.Messages;
+using System.ComponentModel;
 
 namespace Packo.ViewModels
 {
@@ -31,8 +32,13 @@ namespace Packo.ViewModels
             {
                 if (_trip != value)
                 {
+                    if (_trip != null)
+                        _trip.PropertyChanged -= OnTripPropertyChanged;
                     _trip = value;
+                    if (_trip != null)
+                        _trip.PropertyChanged += OnTripPropertyChanged;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(TripCoverImageSource));
                     OnPropertyChanged(nameof(TripDestination));
                     OnPropertyChanged(nameof(TripDatesRange));
                     OnPropertyChanged(nameof(TripCountdown));
@@ -43,8 +49,15 @@ namespace Packo.ViewModels
         }
 
         public string TripDestination => Trip?.Destination ?? string.Empty;
+        public string? TripCoverImageSource => Trip?.CoverImageSource;
         public string TripDatesRange => Trip?.TripDatesRange ?? string.Empty;
         public string TripCountdown => Trip?.TripCountdown ?? string.Empty;
+
+        private void OnTripPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(TripViewModel.CoverImageSource))
+                OnPropertyChanged(nameof(TripCoverImageSource));
+        }
 
         public string TripDetailsSummary
         {

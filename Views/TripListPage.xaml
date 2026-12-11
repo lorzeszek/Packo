@@ -106,7 +106,7 @@
                     <Border Margin="20,0,20,16" Padding="0" StrokeThickness="0"
                             StrokeShape="RoundRectangle 24" HeightRequest="208">
                         <views:GrayscaleGrid IsGrayscale="{Binding IsCompleted}">
-                            <Image Source="{Binding CoverImageSource}" Aspect="AspectFill" />
+                            <Image Source="{Binding CoverThumbnailSource}" Aspect="AspectFill" />
 
                             <Border HorizontalOptions="Fill" VerticalOptions="End" Margin="14"
                                     Padding="14,10" StrokeThickness="0" StrokeShape="RoundRectangle 16"

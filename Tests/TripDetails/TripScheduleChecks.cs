@@ -129,9 +129,13 @@ internal static class TripScheduleChecks
         Check(edit.StartTime == new TimeSpan(13, 20, 0) && edit.EndTime == new TimeSpan(18, 50, 0),
             "Editing restores existing clock times instead of resetting them to full-day defaults");
         edit.StartTime = new(14, 10, 0);
+        var classificationCalls = classification.Calls;
         Check(existing.StartDate!.Value.TimeOfDay == new TimeSpan(13, 20, 0),
             "Changing an unsaved time does not mutate the trip being displayed");
         await edit.CreateTripCommand.ExecuteAsync(null);
+        await edit.EditCompletion;
+        Check(classification.Calls == classificationCalls,
+            "Changing only the clock time preserves the cover without another classification");
         Check(repository.Updated!.StartDate!.Value.TimeOfDay == new TimeSpan(14, 10, 0)
             && repository.Updated.EndDate!.Value.TimeOfDay == new TimeSpan(18, 50, 0),
             "Saving an edit persists both the changed start time and the unchanged end time");
@@ -167,6 +171,25 @@ internal static class TripScheduleChecks
         var local = Mappers.MapToTripDTO(returned);
         Check(local.StartDate == repository.Updated.StartDate && local.EndDate == repository.Updated.EndDate,
             "Supabase serialization and mapping round-trip both selected timestamps unchanged");
+
+        var coverEdit = Form(repository, classification);
+        var coverSource = existing.CopyForEditing();
+        coverSource.SelectedTransportTypes = [];
+        coverEdit.ApplyQueryAttributes(new Dictionary<string, object> { ["editTrip"] = coverSource });
+        coverEdit.Destination = "Phuket";
+        coverEdit.StartDate = new(2027, 12, 4);
+        coverEdit.EndDate = new(2027, 12, 12);
+        coverEdit.SelectedTripTypeOption = coverEdit.TripTypeOptions.Single(option => option.Value == TripType.Wellness);
+        await coverEdit.CreateTripCommand.ExecuteAsync(null);
+        await coverEdit.EditCompletion;
+        Check(classification.Calls == classificationCalls + 1 && classification.Destination == "Phuket"
+            && classification.Start.Date == new DateTime(2027, 12, 4) && classification.End.Date == new DateTime(2027, 12, 12)
+            && classification.TripType == TripType.Wellness,
+            "Editing destination, calendar dates or purpose reclassifies the saved snapshot in the background");
+        await coverEdit.CreateTripCommand.ExecuteAsync(null);
+        await coverEdit.EditCompletion;
+        Check(classification.Calls == classificationCalls + 1,
+            "Saving unchanged trip details does not repeat the optional cover request");
     }
 
     private static void CheckStartingSoon()
@@ -247,10 +270,16 @@ internal static class TripScheduleChecks
     }
     private sealed class Classification : ITripClassificationService
     {
+        public int Calls { get; private set; }
+        public string? Destination { get; private set; }
+        public TripType TripType { get; private set; }
         public DateTime Start { get; private set; }
         public DateTime End { get; private set; }
-        public Task<TripClassificationData> ClassifyTripAsync(string destination, DateTime start, DateTime end, List<string> transports)
+        public Task<TripClassificationData> ClassifyTripAsync(string destination, DateTime start, DateTime end, List<string> transports, Packo.Models.Enums.TripType tripType = Packo.Models.Enums.TripType.Leisure)
         {
+            Calls++;
+            Destination = destination;
+            TripType = tripType;
             Start = start;
             End = end;
             return Task.FromResult(new TripClassificationData { CoverTheme = "big_city" });

@@ -19,7 +19,7 @@
     <ScrollView>
         <VerticalStackLayout Spacing="0">
             <Grid IsVisible="{Binding HasTrip}" MinimumHeightRequest="300" IsClippedToBounds="True">
-                <Image Source="{Binding Trip.CoverImageSource}" Aspect="AspectFill"
+                <Image Source="{Binding TripCoverImageSource}" Aspect="AspectFill"
                        HeightRequest="300" InputTransparent="True" />
                 <BoxView InputTransparent="True">
                     <BoxView.Background>

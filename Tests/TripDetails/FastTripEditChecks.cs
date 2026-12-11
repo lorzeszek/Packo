@@ -43,12 +43,20 @@ internal static class FastTripEditChecks
             await details.SelectAsync(tile.TripModel);
             await details.OnAppearingAsync();
             var detailsTile = details.Trip;
+            var displayedCover = details.TripCoverImageSource;
+            details.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(StartViewModel.TripCoverImageSource))
+                    displayedCover = details.TripCoverImageSource;
+            };
             await list.OnNavigatedFromAsync(new Dictionary<string, object>());
             var feedsBeforeSave = remote.FeedCalls;
             var listStartedLoading = false;
             list.PropertyChanged += (_, e) => listStartedLoading |= e.PropertyName == nameof(list.IsLoading) && list.IsLoading;
-            var edit = Form(repository, session, tile.TripModel);
+            await details.EditTripCommand.ExecuteAsync(null);
+            var edit = Form(repository, session, (TripDTO)Shell.Current.Query!["editTrip"]);
             edit.Destination = "First edit";
+            edit.SelectedTripTypeOption = edit.TripTypeOptions.Single(option => option.Value == TripType.WinterSports);
             edit.StartDate = DateTime.Today.AddDays(-2);
             edit.EndDate = DateTime.Today.AddDays(-1);
             edit.AdultsCount = 3;
@@ -59,6 +67,9 @@ internal static class FastTripEditChecks
                 && await db.Table<SQLitePendingTripChange>().CountAsync() == 1,
                 "Save commits the edit and retry before returning, without a loading popup or waiting for the server");
             await details.OnAppearingAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            Check(displayedCover == "winter_sports.jpg" && ReferenceEquals(details.Trip, detailsTile)
+                && !edit.EditCompletion.IsCompleted,
+                "Editing the type from details and returning refreshes the bound cover before the cloud save finishes");
             await list.OnAppearingAsync().WaitAsync(TimeSpan.FromSeconds(5));
             Check(!listStartedLoading && remote.FeedCalls == feedsBeforeSave
                 && ReferenceEquals(list.Trips.Single(), tile) && tile.Destination == "First edit"
@@ -70,7 +81,11 @@ internal static class FastTripEditChecks
 
             var secondEdit = Form(repository, session, tile.TripModel);
             secondEdit.Destination = "Latest edit";
+            secondEdit.SelectedTripTypeOption = secondEdit.TripTypeOptions.Single(option => option.Value == TripType.Wellness);
             await secondEdit.CreateTripCommand.ExecuteAsync(null).WaitAsync(TimeSpan.FromSeconds(5));
+            await details.OnAppearingAsync();
+            Check(displayedCover == "wellness_retreat.jpg" && ReferenceEquals(details.Trip, detailsTile),
+                "A second type edit refreshes the same details image without replacing its view model");
             Check(!secondEdit.EditCompletion.IsCompleted && (await local.GetTripAsync(original))?.Destination == "Latest edit",
                 "Another save finishes locally while an earlier upload is still paused");
             var acknowledged = new TaskCompletionSource<TripDTO>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -87,6 +102,19 @@ internal static class FastTripEditChecks
                 && await db.Table<SQLitePendingTripChange>().CountAsync() == 0
                 && !listStartedLoading && remote.FeedCalls == feedsBeforeSave,
                 "Finishing an older upload sends the newer snapshot and leaves the Trips list visible");
+
+            var beforeTypeOnlyEdit = details.Trip!.TripModel.CopyForEditing();
+            var typeOnlyEdit = Form(repository, session, details.Trip.TripModel);
+            typeOnlyEdit.SelectedTripTypeOption = typeOnlyEdit.TripTypeOptions.Single(option => option.Value == TripType.Family);
+            await typeOnlyEdit.CreateTripCommand.ExecuteAsync(null).WaitAsync(TimeSpan.FromSeconds(5));
+            await details.OnAppearingAsync();
+            Check(displayedCover == "family_trip.jpg" && ReferenceEquals(details.Trip, detailsTile)
+                && details.Trip!.TripModel.TripType == TripType.Family
+                && details.TripDestination == beforeTypeOnlyEdit.Destination
+                && details.Trip.TripModel.StartDate == beforeTypeOnlyEdit.StartDate
+                && details.Trip.TripModel.EndDate == beforeTypeOnlyEdit.EndDate,
+                "Changing only the trip type, saving and returning refreshes the cover without changing dates or destination");
+            await typeOnlyEdit.EditCompletion;
 
             // A late server echo used to replace the saved clock times after the queue drained.
             for (var pass = 0; pass < 3; pass++)
