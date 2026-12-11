@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Packo.Views"
+             xmlns:viewmodels="clr-namespace:Packo.ViewModels"
+             xmlns:loc="clr-namespace:Packo.Extensions"
+             x:Class="Packo.Views.SettingsDropdown"
+             x:Name="Dropdown"
+             x:DataType="views:SettingsDropdown">
+    <VerticalStackLayout Spacing="8">
+        <Border Padding="0" StrokeThickness="1" Stroke="{DynamicResource PackoControlBorder}"
+                StrokeShape="RoundRectangle 15" BackgroundColor="{DynamicResource PackoFieldBackground}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" MinimumHeightRequest="50">
+                <Label Text="{Binding SelectedItem.DisplayName, Source={x:Reference Dropdown}}"
+                       FontSize="15" Margin="12,0,0,0" VerticalOptions="Center" InputTransparent="True"
+                       LineBreakMode="WordWrap" TextColor="{DynamicResource PackoPrimaryText}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding SelectedItem.HasFontPreview, Source={x:Reference Dropdown}}" Value="True">
+                            <Setter Property="FontFamily" Value="{Binding SelectedItem.FontFamily, Source={x:Reference Dropdown}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Label Grid.Column="1" Text="⌄" FontFamily="OpenSansRegular" FontSize="20" Margin="0,0,12,0"
+                       VerticalOptions="Center" InputTransparent="True" TextColor="{DynamicResource PackoSecondaryText}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsExpanded, Source={x:Reference Dropdown}}" Value="True">
+                            <Setter Property="Text" Value="⌃" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Button Grid.ColumnSpan="2" Clicked="OnDropdownClicked" BackgroundColor="Transparent"
+                        BorderWidth="0" CornerRadius="15"
+                        AutomationId="{Binding DropdownAutomationId, Source={x:Reference Dropdown}}"
+                        SemanticProperties.Description="{Binding SelectedItem.AccessibilityDescription, Source={x:Reference Dropdown}}"
+                        SemanticProperties.Hint="{Binding SelectionHint, Source={x:Reference Dropdown}}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsExpanded, Source={x:Reference Dropdown}}" Value="True">
+                            <Setter Property="SemanticProperties.Hint" Value="{loc:Translate CloseSettingsOptions}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
+        </Border>
+        <Border IsVisible="{Binding IsExpanded, Source={x:Reference Dropdown}}" Padding="6" StrokeThickness="1"
+                Stroke="{DynamicResource PackoControlBorder}" StrokeShape="RoundRectangle 15"
+                BackgroundColor="{DynamicResource PackoFieldBackground}">
+            <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding ItemsSource, Source={x:Reference Dropdown}}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="viewmodels:SettingsOption">
+                        <Border Padding="0" StrokeThickness="0" StrokeShape="RoundRectangle 10" BackgroundColor="Transparent">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource PackoAccentSoft}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="*,20" ColumnSpacing="10" MinimumHeightRequest="50">
+                                <Label Text="{Binding DisplayName}" FontSize="15" Margin="10,8,0,8"
+                                       VerticalOptions="Center" InputTransparent="True" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource PackoPrimaryText}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding HasFontPreview}" Value="True">
+                                            <Setter Property="FontFamily" Value="{Binding FontFamily}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Grid.Column="1" Text="✓" IsVisible="{Binding IsSelected}" FontFamily="OpenSansRegular"
+                                       FontSize="16" VerticalOptions="Center" InputTransparent="True"
+                                       TextColor="{DynamicResource PackoAccentStrong}" />
+                                <Button Grid.ColumnSpan="2" BackgroundColor="Transparent" BorderWidth="0" CornerRadius="10"
+                                        Clicked="OnOptionClicked" CommandParameter="{Binding .}" AutomationId="{Binding Id}"
+                                        SemanticProperties.Description="{Binding AccessibilityDescription}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

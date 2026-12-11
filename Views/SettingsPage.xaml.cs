@@ -41,7 +41,7 @@ public partial class SettingsPage : BasePage
     {
         _active = false;
         AppThemeManager.AppearanceChanged -= OnAppearanceChanged;
-        _viewModel.IsColorThemeExpanded = false;
+        _viewModel.CollapseDropdowns();
         Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
         if (_viewModel.Session is INotifyPropertyChanged session) session.PropertyChanged -= OnSessionChanged;
         _viewModel.Premium.Deactivate();

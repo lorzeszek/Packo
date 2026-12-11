@@ -5,6 +5,11 @@ namespace Packo.Platforms.Android
 {
     public class CustomShellRenderer : ShellRenderer
     {
+        protected override IShellBottomNavViewAppearanceTracker CreateBottomNavViewAppearanceTracker(ShellItem shellItem)
+        {
+            return new FontShellBottomNavViewAppearanceTracker(this, shellItem);
+        }
+
         protected override IShellItemRenderer CreateShellItemRenderer(ShellItem item)
         {
             return new TripShellItemRenderer(this);

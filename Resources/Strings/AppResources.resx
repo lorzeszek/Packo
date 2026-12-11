@@ -462,4 +462,8 @@
   <data name="ColorThemeForest" xml:space="preserve"><value>Forest</value></data>
   <data name="ColorThemeLavender" xml:space="preserve"><value>Lavender</value></data>
   <data name="ColorThemeRose" xml:space="preserve"><value>Rose</value></data>
+  <data name="Font" xml:space="preserve"><value>Font</value></data>
+  <data name="SelectFont" xml:space="preserve"><value>Choose a font</value></data>
+  <data name="CloseSettingsOptions" xml:space="preserve"><value>Close options</value></data>
+  <data name="SettingsOptionSelected" xml:space="preserve"><value>Selected</value></data>
 </root>

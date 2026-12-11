@@ -13,7 +13,6 @@ namespace Packo.ViewModels;
 
 public partial class SettingsViewModel : BaseViewModel
 {
-    private bool _refreshingThemeOptions;
     private readonly TripReminderService _reminders;
     private readonly ITripListPreloadService _tripPreload;
     private readonly IWeatherPreloadService _weatherPreload;
@@ -26,16 +25,32 @@ public partial class SettingsViewModel : BaseViewModel
 
     public bool HasDeleteAccountError => !string.IsNullOrWhiteSpace(DeleteAccountError);
 
-    public IReadOnlyList<string> LanguageOptions => LocalizationResourceManager.Instance.Languages;
+    public IReadOnlyList<SettingsOption> LanguageOptions { get; } = (SettingsOption[])
+        [new("en", "English"), new("pl", "Polski")];
+
+    public IReadOnlyList<SettingsOption> ThemeOptions { get; } = (SettingsOption[])
+        [new("System", "SystemTheme", true), new("Light", "LightTheme", true), new("Dark", "DarkTheme", true)];
+
+    public IReadOnlyList<SettingsOption> FontOptions { get; } = AppFontManager.Fonts
+        .Select(font => new SettingsOption(font.Id, font.DisplayName, fontFamily: font.Family)).ToArray();
 
     [ObservableProperty]
-    private IReadOnlyList<string> themeOptions = [];
+    public partial SettingsOption? SelectedLanguage { get; set; }
 
     [ObservableProperty]
-    private string selectedLanguage = "English";
+    public partial SettingsOption? SelectedTheme { get; set; }
 
     [ObservableProperty]
-    private string? selectedTheme;
+    public partial SettingsOption? SelectedFont { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsThemeExpanded { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsLanguageExpanded { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsFontExpanded { get; set; }
 
     public IReadOnlyList<ColorThemeOption> ColorThemeOptions { get; } =
         AppColorThemes.All.Select(theme => new ColorThemeOption(theme)).ToArray();
@@ -58,11 +73,12 @@ public partial class SettingsViewModel : BaseViewModel
     {
         (_reminders, _tripPreload, _weatherPreload, _documentPreload) = (reminders, tripPreload, weatherPreload, documentPreload);
         Premium = premium;
-        RefreshThemeOptions();
+        SelectedTheme = ThemeOptions.FirstOrDefault(option => option.Id == AppThemeManager.GetSavedTheme()) ?? ThemeOptions[0];
         AppThemeManager.ApplySavedTheme();
         SelectedColorTheme = ColorThemeOptions.First(option => option.Id == AppThemeManager.GetSavedColorTheme());
         SelectedColorTheme.IsSelected = true;
-        SelectedLanguage = LocalizationResourceManager.Instance.CurrentLanguage == "pl" ? "Polski" : "English";
+        SelectedLanguage = LanguageOptions.FirstOrDefault(option => option.Id == LocalizationResourceManager.Instance.CurrentLanguage) ?? LanguageOptions[0];
+        SelectedFont = FontOptions.First(option => option.Id == AppFontManager.GetSavedFont().Id);
         LocalizationResourceManager.Instance.PropertyChanged += OnLanguageChanged;
     }
 
@@ -133,19 +149,53 @@ public partial class SettingsViewModel : BaseViewModel
         }
     }
 
-    partial void OnSelectedThemeChanged(string? value)
+    partial void OnSelectedThemeChanged(SettingsOption? value)
     {
-        if (_refreshingThemeOptions || value is null)
+        if (value is null)
             return;
 
-        var theme = GetThemeKey(value);
-        AppThemeManager.SaveTheme(theme);
-        AppThemeManager.ApplyTheme(theme);
+        AppThemeManager.SaveTheme(value.Id);
+        AppThemeManager.ApplyTheme(value.Id);
     }
 
-    partial void OnSelectedLanguageChanged(string value)
+    partial void OnSelectedLanguageChanged(SettingsOption? value)
     {
-        LocalizationResourceManager.Instance.SetLanguage(value);
+        if (value is not null)
+            LocalizationResourceManager.Instance.SetLanguage(value.Id);
+    }
+
+    partial void OnSelectedFontChanged(SettingsOption? value)
+    {
+        if (value is not null)
+            AppFontManager.SetFont(value.Id);
+    }
+
+    partial void OnIsThemeExpandedChanged(bool value)
+    {
+        if (value) CollapseDropdowns(nameof(IsThemeExpanded));
+    }
+
+    partial void OnIsLanguageExpandedChanged(bool value)
+    {
+        if (value) CollapseDropdowns(nameof(IsLanguageExpanded));
+    }
+
+    partial void OnIsFontExpandedChanged(bool value)
+    {
+        if (value) CollapseDropdowns(nameof(IsFontExpanded));
+    }
+
+    partial void OnIsColorThemeExpandedChanged(bool value)
+    {
+        if (value) CollapseDropdowns(nameof(IsColorThemeExpanded));
+    }
+
+    public void CollapseDropdowns(string? except = null)
+    {
+        if (except != nameof(IsThemeExpanded)) IsThemeExpanded = false;
+        if (except != nameof(IsColorThemeExpanded)) IsColorThemeExpanded = false;
+        if (except != nameof(IsFontExpanded)) IsFontExpanded = false;
+        if (except != nameof(IsLanguageExpanded)) IsLanguageExpanded = false;
     }
 
     [RelayCommand]
@@ -174,40 +224,10 @@ public partial class SettingsViewModel : BaseViewModel
     {
         if (string.IsNullOrEmpty(e.PropertyName))
         {
-            RefreshThemeOptions();
+            foreach (var option in ThemeOptions.Concat(LanguageOptions).Concat(FontOptions))
+                option.Refresh();
             RefreshColorThemePreviews();
             OnPropertyChanged(nameof(ColorThemeDropdownHint));
         }
     }
-
-    private void RefreshThemeOptions()
-    {
-        var savedTheme = AppThemeManager.GetSavedTheme();
-
-        // Updating the Picker's items can send a selection back through the binding.
-        _refreshingThemeOptions = true;
-        try
-        {
-            ThemeOptions = [GetThemeDisplay("System"), GetThemeDisplay("Light"), GetThemeDisplay("Dark")];
-            SelectedTheme = GetThemeDisplay(savedTheme);
-        }
-        finally
-        {
-            _refreshingThemeOptions = false;
-        }
-    }
-
-    private static string GetThemeDisplay(string theme) => LocalizationResourceManager.Instance[theme switch
-    {
-        "Light" => "LightTheme",
-        "Dark" => "DarkTheme",
-        _ => "SystemTheme"
-    }];
-
-    private static string GetThemeKey(string display) => display switch
-    {
-        var value when value == LocalizationResourceManager.Instance["LightTheme"] => "Light",
-        var value when value == LocalizationResourceManager.Instance["DarkTheme"] => "Dark",
-        _ => "System"
-    };
 }

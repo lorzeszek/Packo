@@ -10,6 +10,7 @@
     <ContentPage.Resources>
         <converters:PlacePhotoBytesConverter x:Key="PlacePhotoBytes" />
         <Style x:Key="PlaceActionButton" TargetType="Button">
+            <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
             <Setter Property="HeightRequest" Value="44" />
             <Setter Property="MinimumHeightRequest" Value="44" />
             <Setter Property="CornerRadius" Value="12" />

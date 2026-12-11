@@ -9,12 +9,12 @@
     <ContentPage.Resources>
         <Style TargetType="Label">
             <Setter Property="TextColor" Value="{DynamicResource PackoPrimaryText}" />
-            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="LineBreakMode" Value="WordWrap" />
         </Style>
         <Style x:Key="OfferMuted" TargetType="Label">
-            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
             <Setter Property="TextColor" Value="{DynamicResource PackoSecondaryText}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="LineBreakMode" Value="WordWrap" />

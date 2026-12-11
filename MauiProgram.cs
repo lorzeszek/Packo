@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.Shapes;
 using MPowerKit.Lottie;
 using Packo.Interfaces;
+using Packo.Helpers;
 using Packo.Repositories;
 using Packo.Repositories.Interfaces;
 using Packo.Repositories.Local;
@@ -45,7 +46,8 @@ namespace Packo
                 .ConfigureSyncfusionCore()
                 .ConfigureFonts(fonts =>
                 {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                    foreach (var font in AppFontManager.Fonts)
+                        fonts.AddFont(font.FileName, font.Family);
                     fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
                 })
                 .UseMPowerKitLottie()

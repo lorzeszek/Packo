@@ -44,6 +44,7 @@ namespace Packo
             ReminderNavigationService reminderNavigation)
         {
             InitializeComponent();
+            AppFontManager.ApplySavedFont();
             LocalizationResourceManager.Instance.ApplySavedLanguage();
             AppThemeManager.ApplySavedTheme();
             _sessionService = sessionService;

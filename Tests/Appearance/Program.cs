@@ -8,6 +8,8 @@ var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../
 var app = new Application();
 Application.Current = app;
 AppThemeManager.ApplySavedTheme();
+AppFontManager.ApplySavedFont();
+Check(AppFontManager.GetSavedFont().Id == "open-sans", "Existing installations keep Open Sans.");
 Check(AppThemeManager.GetSavedColorTheme() == "warm", "Existing installations keep the warm palette.");
 Check(AppThemeManager.GetSavedTheme() == "System", "The default appearance still follows the system.");
 
@@ -37,6 +39,7 @@ foreach (var theme in AppColorThemes.All)
         app = new Application();
         Application.Current = app;
         AppThemeManager.ApplySavedTheme();
+        AppFontManager.ApplySavedFont();
         Check(AppThemeManager.GetSavedColorTheme() == theme.Id && AppThemeManager.GetSavedTheme() == mode,
             "Color theme and appearance mode survive restart independently.");
         Check(ColorValue("PackoPageBackground").Equals(Color.FromArgb(palette.PageBackground)), "Saved colors are applied at startup.");
@@ -56,9 +59,17 @@ app.PlatformTheme = AppTheme.Dark;
 Check(!AppThemeManager.IsDarkMode, "A fixed appearance ignores system changes.");
 
 var strings = LocalizationResourceManager.Instance;
+var systemOption = new SettingsOption("System", "SystemTheme", true) { IsSelected = true };
 foreach (var language in new[] { "English", "Polski" })
 {
     strings.SetLanguage(language);
+    systemOption.Refresh();
+    Check(systemOption.Id == "System" && systemOption.DisplayName == strings["SystemTheme"],
+        "Appearance options keep stable IDs while their names follow the language.");
+    Check(systemOption.AccessibilityDescription.Contains(strings["SettingsOptionSelected"]),
+        "Dropdown selections have localized accessible labels.");
+    foreach (var key in new[] { "Font", "SelectFont", "CloseSettingsOptions", "SettingsOptionSelected" })
+        Check(!strings[key].Contains('!'), "New dropdown text exists in both languages.");
     foreach (var theme in AppColorThemes.All)
     {
         var option = new ColorThemeOption(theme) { IsSelected = true };
@@ -68,6 +79,40 @@ foreach (var language in new[] { "English", "Polski" })
     Check(AppThemeManager.GetSavedColorTheme() == "ocean" && AppThemeManager.GetSavedTheme() == "Light",
         "Changing language keeps both appearance preferences.");
 }
+
+var fontNotifications = 0;
+EventHandler onFontChanged = (_, _) =>
+{
+    fontNotifications++;
+    Check((string)app.Resources[AppFontManager.ResourceKey] == AppFontManager.GetSavedFont().Family,
+        "Native menu subscribers see the current saved font and the updated UI resource.");
+};
+AppFontManager.FontChanged += onFontChanged;
+foreach (var font in AppFontManager.Fonts)
+{
+    Check(File.Exists(Path.Combine(root, "Resources/Fonts", font.FileName)), "Each selectable font is bundled for offline use.");
+    var previousNotifications = fontNotifications;
+    AppFontManager.SetFont(font.Id);
+    Check(fontNotifications > previousNotifications, "Font changes notify native menu labels immediately.");
+    Check((string)app.Resources[AppFontManager.ResourceKey] == font.Family, "Font changes update the active UI resource immediately.");
+    app = new Application();
+    Application.Current = app;
+    previousNotifications = fontNotifications;
+    AppFontManager.ApplySavedFont();
+    Check(fontNotifications > previousNotifications, "Applying the saved font also notifies native controls.");
+    AppThemeManager.ApplySavedTheme();
+    strings.SetLanguage("Polski");
+    Check(AppFontManager.GetSavedFont() == font && (string)app.Resources[AppFontManager.ResourceKey] == font.Family,
+        "Font selection survives restart, palette application and language changes.");
+    Check(AppThemeManager.GetSavedColorTheme() == "ocean" && AppThemeManager.GetSavedTheme() == "Light",
+        "Changing fonts keeps the selected appearance and palette.");
+}
+AppFontManager.FontChanged -= onFontChanged;
+Preferences.Set("app_font", "removed-font");
+AppFontManager.ApplySavedFont();
+Check((string)app.Resources[AppFontManager.ResourceKey] == "OpenSansRegular", "Unknown saved fonts fall back safely.");
+AppFontManager.SetFont("invalid");
+Check(Preferences.Get("app_font", "") == "open-sans", "Invalid font IDs are normalized before saving.");
 
 foreach (var suffix in new[] { "", ".pl" })
 {
@@ -82,7 +127,7 @@ Check(AppThemeManager.GetSavedColorTheme() == "warm", "Unknown saved palettes fa
 AppThemeManager.SetColorTheme("invalid");
 Check(Preferences.Get("app_color_theme", "") == "warm", "Invalid palette IDs are normalized before saving.");
 
-Console.WriteLine($"PASS: {AppColorThemes.All.Count} palettes in both appearances; {usedColors.Count} UI resources; persistence, system changes, localization and contrast.");
+Console.WriteLine($"PASS: {AppColorThemes.All.Count} palettes in both appearances; {AppFontManager.Fonts.Count} fonts; {usedColors.Count} UI resources; persistence, system changes, localization and contrast.");
 
 Color ColorValue(string key) => (Color)app.Resources[key];
 static void Check(bool condition, string message)

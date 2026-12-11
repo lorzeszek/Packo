@@ -392,4 +392,8 @@
   <data name="ColorThemeForest" xml:space="preserve"><value>Leśny</value></data>
   <data name="ColorThemeLavender" xml:space="preserve"><value>Lawendowy</value></data>
   <data name="ColorThemeRose" xml:space="preserve"><value>Różany</value></data>
+  <data name="Font" xml:space="preserve"><value>Czcionka</value></data>
+  <data name="SelectFont" xml:space="preserve"><value>Wybierz czcionkę</value></data>
+  <data name="CloseSettingsOptions" xml:space="preserve"><value>Zwiń opcje</value></data>
+  <data name="SettingsOptionSelected" xml:space="preserve"><value>Wybrano</value></data>
 </root>

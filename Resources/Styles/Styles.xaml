@@ -4,6 +4,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
+    <x:String x:Key="PackoFontFamily">OpenSansRegular</x:String>
+
     <Style TargetType="ActivityIndicator">
         <Setter Property="Color" Value="{DynamicResource PackoAccent}" />
     </Style>
@@ -26,7 +28,7 @@
     <Style TargetType="Button">
         <Setter Property="TextColor" Value="{StaticResource PackoWhite}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource PackoPrimaryButtonBackground}" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="BorderWidth" Value="0"/>
         <Setter Property="CornerRadius" Value="8"/>
@@ -73,7 +75,7 @@
     <Style TargetType="DatePicker">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -94,7 +96,7 @@
     <Style TargetType="Editor">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}"/>
         <Setter Property="FontSize" Value="14" />
         <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
@@ -116,7 +118,7 @@
     <Style TargetType="Entry">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}"/>
         <Setter Property="FontSize" Value="14" />
         <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
@@ -167,7 +169,7 @@
     <Style TargetType="Label">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
@@ -188,6 +190,7 @@
     </Style>
 
     <Style TargetType="Label" x:Key="Headline">
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="32" />
         <Setter Property="HorizontalOptions" Value="Start" />
@@ -195,6 +198,7 @@
     </Style>
 
     <Style TargetType="Label" x:Key="TripDestination">
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="HorizontalOptions" Value="Start" />
@@ -204,6 +208,7 @@
     </Style>
 
     <Style TargetType="Label" x:Key="SubHeadline">
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="24" />
         <Setter Property="HorizontalOptions" Value="Center" />
@@ -219,7 +224,7 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="TitleColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -257,7 +262,7 @@
     <Style TargetType="RadioButton">
         <Setter Property="BackgroundColor" Value="Transparent"/>
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -284,7 +289,7 @@
         <Setter Property="PlaceholderColor" Value="{StaticResource Gray500}" />
         <Setter Property="CancelButtonColor" Value="{StaticResource Gray500}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -307,7 +312,7 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="PlaceholderColor" Value="{StaticResource Gray500}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
@@ -387,7 +392,7 @@
     <Style TargetType="TimePicker">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent"/>
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -438,12 +443,14 @@
 
     <!-- Explicit shared styles for the redesigned Packo screens. -->
     <Style x:Key="PackoSectionTitleStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="TextColor" Value="{DynamicResource PackoPrimaryText}" />
     </Style>
 
     <Style x:Key="PackoFieldCaptionStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="TextColor" Value="{DynamicResource PackoSecondaryText}" />
     </Style>
@@ -455,6 +462,7 @@
     </Style>
 
     <Style x:Key="PackoPrimaryActionButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource PackoPrimaryButtonBackground}" />
         <Setter Property="TextColor" Value="{StaticResource PackoWhite}" />
         <Setter Property="CornerRadius" Value="16" />
@@ -465,7 +473,7 @@
         <Setter Property="MinimumHeightRequest" Value="50" />
         <Setter Property="Padding" Value="16,12" />
         <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="BorderWidth" Value="0" />
         <Setter Property="HorizontalOptions" Value="Fill" />
@@ -550,6 +558,7 @@
     </Style>
 
     <Style x:Key="PackoCounterButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{DynamicResource PackoFontFamily}" />
         <Setter Property="WidthRequest" Value="42" />
         <Setter Property="HeightRequest" Value="42" />
         <Setter Property="Padding" Value="0" />

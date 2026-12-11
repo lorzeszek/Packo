@@ -48,12 +48,9 @@
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{loc:Translate AppearanceMode}" FontSize="14" FontAttributes="Bold"
                                TextColor="{DynamicResource PackoPrimaryText}" />
-                        <Border Padding="12,3" StrokeThickness="1" Stroke="{DynamicResource PackoControlBorder}"
-                                StrokeShape="RoundRectangle 15" BackgroundColor="{DynamicResource PackoFieldBackground}">
-                            <Picker Title="{loc:Translate SelectAppearanceMode}" ItemsSource="{Binding ThemeOptions}"
-                                    AutomationId="AppearanceModePicker"
-                                    SelectedItem="{Binding SelectedTheme}" FontSize="15" />
-                        </Border>
+                        <views:SettingsDropdown ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}"
+                                                IsExpanded="{Binding IsThemeExpanded}" DropdownAutomationId="AppearanceModePicker"
+                                                SelectionHint="{loc:Translate SelectAppearanceMode}" />
                     </VerticalStackLayout>
                     <BoxView HeightRequest="1" Color="{DynamicResource PackoBorder}" />
 
@@ -68,7 +65,7 @@
                                        TextColor="{DynamicResource PackoPrimaryText}" />
                                 <views:ColorThemeSwatch Grid.Column="1" BindingContext="{Binding SelectedColorTheme}"
                                                        VerticalOptions="Center" />
-                                <Label Grid.Column="2" Text="{Binding ColorThemeDropdownIcon}" FontSize="20" Margin="0,0,12,0"
+                                <Label Grid.Column="2" Text="{Binding ColorThemeDropdownIcon}" FontFamily="OpenSansRegular" FontSize="20" Margin="0,0,12,0"
                                        VerticalOptions="Center" InputTransparent="True"
                                        TextColor="{DynamicResource PackoSecondaryText}" />
                                 <Button Grid.ColumnSpan="3" Command="{Binding ToggleColorThemeCommand}"
@@ -96,7 +93,7 @@
                                                        VerticalOptions="Center" InputTransparent="True" LineBreakMode="WordWrap"
                                                        TextColor="{DynamicResource PackoPrimaryText}" />
                                                 <views:ColorThemeSwatch Grid.Column="1" VerticalOptions="Center" />
-                                                <Label Grid.Column="2" Text="✓" IsVisible="{Binding IsSelected}" FontSize="16"
+                                                <Label Grid.Column="2" Text="✓" IsVisible="{Binding IsSelected}" FontFamily="OpenSansRegular" FontSize="16"
                                                        VerticalOptions="Center" InputTransparent="True"
                                                        TextColor="{DynamicResource PackoAccentStrong}" />
                                                 <Button Grid.ColumnSpan="3" BackgroundColor="Transparent" BorderWidth="0"
@@ -114,13 +111,20 @@
                     <BoxView HeightRequest="1" Color="{DynamicResource PackoBorder}" />
 
                     <VerticalStackLayout Spacing="8">
+                        <Label Text="{loc:Translate Font}" FontSize="14" FontAttributes="Bold"
+                               TextColor="{DynamicResource PackoPrimaryText}" />
+                        <views:SettingsDropdown ItemsSource="{Binding FontOptions}" SelectedItem="{Binding SelectedFont}"
+                                                IsExpanded="{Binding IsFontExpanded}" DropdownAutomationId="FontDropdown"
+                                                SelectionHint="{loc:Translate SelectFont}" />
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="1" Color="{DynamicResource PackoBorder}" />
+
+                    <VerticalStackLayout Spacing="8">
                         <Label Text="{loc:Translate Language}" FontSize="14" FontAttributes="Bold"
                                TextColor="{DynamicResource PackoPrimaryText}" />
-                        <Border Padding="12,3" StrokeThickness="1" Stroke="{DynamicResource PackoControlBorder}"
-                                StrokeShape="RoundRectangle 15" BackgroundColor="{DynamicResource PackoFieldBackground}">
-                            <Picker Title="{loc:Translate SelectLanguage}" ItemsSource="{Binding LanguageOptions}"
-                                    SelectedItem="{Binding SelectedLanguage}" FontSize="15" />
-                        </Border>
+                        <views:SettingsDropdown ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}"
+                                                IsExpanded="{Binding IsLanguageExpanded}" DropdownAutomationId="LanguageDropdown"
+                                                SelectionHint="{loc:Translate SelectLanguage}" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>

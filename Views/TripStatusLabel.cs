@@ -33,7 +33,7 @@ public class TripStatusLabel : Label
 
     public TripStatusLabel()
     {
-        FontFamily = "OpenSansRegular";
+        SetDynamicResource(FontFamilyProperty, "PackoFontFamily");
         TextColor = NormalTextColor;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
