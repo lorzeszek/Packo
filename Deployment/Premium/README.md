@@ -2,24 +2,39 @@
 
 This version implements server-enforced access and manual, expiring Premium grants.
 It does not sell subscriptions, collect payments, or renew a manual grant. The app
-shows a marketing offer under **Settings → Get Premium**. The compact places screen
-does not add an inline offer after a quota stop. Active access has a compact status and
+shows a marketing offer under **Settings → Get Premium**. Exhausting the five free
+place searches shows a localized explanation and a **Get Premium** button. Active access has a compact status and
 refresh action; detailed counters and renewal explanations are not shown on the offer.
 The offer preview uses 14.99 PLN/month and 99.99 PLN/year, with annual billing
 selected initially. Its 44% savings compare against twelve monthly payments
 (179.88 PLN); the annual equivalent is 8.33 PLN/month. These are draft display prices,
 not live Google Play products. Plan selection and the CTA cannot purchase anything.
 The CTA displays a preview notice. Before launch, replace draft prices with localized
-Google Play product details. Ad removal and extra themes are explicitly marked planned.
+Google Play product details. Ad removal is explicitly marked planned.
 Only online place discovery, photo previews and website lookups consume allowances.
+The Places screen displays **Free searches left: N** for verified Demo accounts,
+shared across all trips and refreshed from the server after a discovery request.
+Reusing a cached batch does not spend another search. Premium accounts hide this counter.
 Saved places, manual editing, notes and the existing light/dark/system themes stay free.
-Ad removal and additional themes are future product decisions, not current benefits.
+Additional color themes and fonts require verified, unexpired Premium access.
+Free users can select only Warm and Open Sans; light/dark/system appearance stays free.
+Logout and Premium expiry apply these defaults without deleting the saved appearance
+preferences. A verified Premium grant restores the saved appearance.
+The app allows three active/upcoming trips on the free plan; completed trips are
+unlimited. The local repository enforces this during creation and rescheduling in
+the same SQLite transaction as the save, including offline drafts. The Trips action
+also checks before opening the form. Trip time zones determine when a slot is freed.
+Existing trips remain accessible and editable if Premium ends while over the limit.
+This client-side limit does not add a Supabase trip policy or change invite acceptance.
 
 ## Deploy
 
 `Deployment/Places/deploy.ps1` applies the two existing Places migrations, then
-`Database/Migrations/20261124_add_premium_pilot.sql`, then deploys `trip-places`.
-For an existing deployment, apply only the new migration and deploy `trip-places`.
+`Database/Migrations/20261124_add_premium_pilot.sql`, then
+`Database/Migrations/20261214_update_free_places_search_limit.sql`, then deploys `trip-places`.
+For an existing Premium deployment, apply only the 20261214 migration. The existing
+function reads the updated limit from the table; it needs no code change. This increases
+Demo search access from three to five lifetime requests without resetting any counters.
 No other migrations or functions need to be pushed. Build the updated app to see
 the new plan messages and Premium screen. Existing daily counters are preserved.
 
@@ -66,7 +81,7 @@ the migration preserves edited values and existing counters.
 
 | Action | Demo, once per Auth account | Premium, per UTC calendar month |
 | --- | ---: | ---: |
-| Search | 3 | 20 |
+| Search | 5 | 20 |
 | Place Details | 10 | 40 |
 | Photo transfer | 10 | 40 |
 | Website lookup | 5 | 10 |

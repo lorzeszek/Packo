@@ -22,5 +22,8 @@ public partial class ColorThemeOption(AppColorTheme theme) : ObservableObject
     [NotifyPropertyChangedFor(nameof(AccessibilityDescription))]
     public partial bool IsSelected { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsEnabled { get; set; } = true;
+
     public void Refresh() => OnPropertyChanged(string.Empty);
 }

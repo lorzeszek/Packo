@@ -137,7 +137,8 @@ namespace Packo
                 var session = sp.GetRequiredService<ISessionService>();
                 var pendingDb = sp.GetRequiredService<SQLiteAsyncConnection>();
 
-                return new SyncTripRepository(local, remote, session, pendingDb);
+                return new SyncTripRepository(local, remote, session, pendingDb,
+                    () => sp.GetRequiredService<PremiumViewModel>().IsPremium);
             });
             builder.Services.AddSingleton<ITripListPreloadService, TripListPreloadService>();
             builder.Services.AddSingleton<TripInvitationService>();
@@ -182,7 +183,7 @@ namespace Packo
             builder.Services.AddTransient<WeatherViewModel>();
             builder.Services.AddTransient<DocsViewModel>();
             builder.Services.AddTransient<SettingsViewModel>();
-            builder.Services.AddTransient<PremiumViewModel>();
+            builder.Services.AddSingleton<PremiumViewModel>();
             builder.Services.AddSingleton<ShellHeaderViewModel>();
 
             //builder.Services.AddScoped<LocalTripRepository>();

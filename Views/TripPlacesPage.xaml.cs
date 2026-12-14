@@ -17,7 +17,16 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
     private readonly HashSet<VisualElement> _placeCards = [];
     private CancellationTokenSource? _thumbnailLayoutRequest;
     private bool _active, _adding, _showingMessage, _opening;
+    private bool _openingPremium;
     private static LocalizationResourceManager Strings => LocalizationResourceManager.Instance;
+
+    private async void OnPremiumClicked(object? sender, EventArgs e)
+    {
+        if (_openingPremium) return;
+        _openingPremium = true;
+        try { await Shell.Current.GoToAsync(PremiumPage.Route); }
+        finally { _openingPremium = false; }
+    }
 
     public TripPlacesPage(TripPlacesViewModel viewModel, IPlaceSuggestionService places, IPlaceNamesPreloadService namesPreload)
     {

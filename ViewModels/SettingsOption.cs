@@ -17,5 +17,8 @@ public partial class SettingsOption(string id, string name, bool localize = fals
     [NotifyPropertyChangedFor(nameof(AccessibilityDescription))]
     public partial bool IsSelected { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsEnabled { get; set; } = true;
+
     public void Refresh() => OnPropertyChanged(string.Empty);
 }

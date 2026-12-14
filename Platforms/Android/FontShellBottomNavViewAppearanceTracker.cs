@@ -43,7 +43,7 @@ public sealed class FontShellBottomNavViewAppearanceTracker : ShellBottomNavView
             || _shellContext.Shell.Handler?.MauiContext?.Services.GetService<IFontManager>() is not { } fontManager)
             return;
 
-        var font = Microsoft.Maui.Font.OfSize(AppFontManager.GetSavedFont().Family, 12);
+        var font = Microsoft.Maui.Font.OfSize(AppFontManager.CurrentFont.Family, 12);
         var regular = fontManager.GetTypeface(font);
         var bold = fontManager.GetTypeface(font.WithWeight(FontWeight.Bold));
         ApplyToLabels(bottomView, regular, bold);

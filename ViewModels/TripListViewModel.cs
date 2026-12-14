@@ -52,7 +52,7 @@ namespace Packo.ViewModels
             private set
             {
                 if (SetProperty(ref _isLoading, value))
-                    OnPropertyChanged(nameof(ShowTrips));
+                    NotifyListVisibility();
             }
         }
 
@@ -63,11 +63,20 @@ namespace Packo.ViewModels
             private set
             {
                 if (SetProperty(ref _hasLoadError, value))
-                    OnPropertyChanged(nameof(ShowTrips));
+                    NotifyListVisibility();
             }
         }
 
         public bool ShowTrips => _isLoaded && !IsLoading && !HasLoadError;
+        public bool HasTrips => ShowTrips && Trips.Count > 0;
+        public bool ShowEmptyState => ShowTrips && Trips.Count == 0;
+
+        private void NotifyListVisibility()
+        {
+            OnPropertyChanged(nameof(ShowTrips));
+            OnPropertyChanged(nameof(HasTrips));
+            OnPropertyChanged(nameof(ShowEmptyState));
+        }
         public IAsyncRelayCommand RetryLoadCommand { get; }
 
         public IAsyncRelayCommand<TripViewModel> OpenTripDetailsCommand { get; }
@@ -97,7 +106,11 @@ namespace Packo.ViewModels
         {
             _tripListPreloadService = tripListPreloadService;
             _weatherPreloadService = weatherPreloadService;
-            Trips.CollectionChanged += (_, _) => RefreshTripGroups();
+            Trips.CollectionChanged += (_, _) =>
+            {
+                RefreshTripGroups();
+                NotifyListVisibility();
+            };
             RetryLoadCommand = new AsyncRelayCommand(() => LoadData(forceRefresh: true, retry: true));
 
             Title = LocalizationResourceManager.Instance["TabTrips"];
@@ -165,7 +178,7 @@ namespace Packo.ViewModels
         {
             Trips.Clear();
             _isLoaded = false;
-            OnPropertyChanged(nameof(ShowTrips));
+            NotifyListVisibility();
             _tripListPreloadService.Invalidate();
             _weatherPreloadService.Invalidate();
             await LoadData(forceRefresh: true);
@@ -208,9 +221,31 @@ namespace Packo.ViewModels
             }
         }
 
+        private bool _openingTripSetup;
+
         private async Task AddTrip(string destinationName)
         {
-            await Shell.Current.GoToAsync(nameof(TripSetupPage));
+            if (_openingTripSetup || Session.GlobalIsBusy) return;
+            _openingTripSetup = true;
+            try
+            {
+                if (!await _tripRepository.CanCreateActiveTripAsync())
+                {
+                    var strings = LocalizationResourceManager.Instance;
+                    if (await ConfirmPopup.AskAsync(strings["TripLimitReachedTitle"], strings["TripLimitReachedMessage"],
+                        strings["BuyPremium"], strings["Cancel"]))
+                        await Shell.Current.GoToAsync("Premium");
+                    return;
+                }
+                await Shell.Current.GoToAsync(nameof(TripSetupPage));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Trip creation could not be opened: {ex}");
+                var strings = LocalizationResourceManager.Instance;
+                await ConfirmPopup.ShowMessageAsync(strings["Error"], strings["SaveTripError"]);
+            }
+            finally { _openingTripSetup = false; }
 
             //if (Session.LocalUserId == null)
             //{
@@ -422,10 +457,15 @@ namespace Packo.ViewModels
                 .ThenByDescending(x => x.IsCompleted ? x.TripModel.StartDate : null)
                 .ThenBy(x => x.Destination, StringComparer.CurrentCultureIgnoreCase);
 
+        private bool _reloadTripsAfterLoad;
+
         private async Task LoadData(bool forceRefresh = false, bool retry = false)
         {
             if (IsLoading)
+            {
+                _reloadTripsAfterLoad |= forceRefresh;
                 return;
+            }
 
             try
             {
@@ -435,9 +475,13 @@ namespace Packo.ViewModels
                 await Session.TryRecoverSessionAsync(forceRefresh: retry);
 
                 var account = Session.UserId;
+                var localAccount = Session.LocalUserId;
                 var tripsWithStats = await _tripListPreloadService.GetTripsAsync(forceRefresh);
-                if (Session.UserId != account)
+                if (Session.UserId != account || Session.LocalUserId != localAccount)
+                {
+                    _reloadTripsAfterLoad = true;
                     return;
+                }
 
                 var tripViewModels = new List<TripViewModel>();
 
@@ -465,6 +509,11 @@ namespace Packo.ViewModels
             finally
             {
                 IsLoading = false;
+                if (_reloadTripsAfterLoad)
+                {
+                    _reloadTripsAfterLoad = false;
+                    await LoadData(forceRefresh: true);
+                }
             }
         }
 

@@ -12,6 +12,12 @@ AppFontManager.ApplySavedFont();
 Check(AppFontManager.GetSavedFont().Id == "open-sans", "Existing installations keep Open Sans.");
 Check(AppThemeManager.GetSavedColorTheme() == "warm", "Existing installations keep the warm palette.");
 Check(AppThemeManager.GetSavedTheme() == "System", "The default appearance still follows the system.");
+AppFontManager.SetFont("lato");
+AppThemeManager.SetColorTheme("ocean");
+Check(AppFontManager.GetSavedFont().Id == "open-sans" && AppThemeManager.GetSavedColorTheme() == "warm",
+    "Free users cannot save a Premium font or color theme.");
+AppFontManager.SetCustomizationAllowed(true);
+AppThemeManager.SetCustomizationAllowed(true);
 
 var xamlFiles = new[] { Path.Combine(root, "AppShell.xaml"), Path.Combine(root, "Resources/Styles/Styles.xaml") }
     .Concat(Directory.EnumerateFiles(Path.Combine(root, "Views"), "*.xaml"))
@@ -68,7 +74,9 @@ foreach (var language in new[] { "English", "Polski" })
         "Appearance options keep stable IDs while their names follow the language.");
     Check(systemOption.AccessibilityDescription.Contains(strings["SettingsOptionSelected"]),
         "Dropdown selections have localized accessible labels.");
-    foreach (var key in new[] { "Font", "SelectFont", "CloseSettingsOptions", "SettingsOptionSelected" })
+    foreach (var key in new[] { "Font", "SelectFont", "CloseSettingsOptions", "SettingsOptionSelected",
+        "PremiumBenefitFonts", "PremiumBenefitTrips", "PlacesFreeSearchesRemaining", "PlacesFreeSearchesExhausted",
+        "TripLimitReachedTitle", "TripLimitReachedMessage" })
         Check(!strings[key].Contains('!'), "New dropdown text exists in both languages.");
     foreach (var theme in AppColorThemes.All)
     {
@@ -108,6 +116,25 @@ foreach (var font in AppFontManager.Fonts)
         "Changing fonts keeps the selected appearance and palette.");
 }
 AppFontManager.FontChanged -= onFontChanged;
+AppFontManager.SetFont("lato");
+AppThemeManager.SetColorTheme("ocean");
+AppFontManager.SetCustomizationAllowed(false);
+AppThemeManager.SetCustomizationAllowed(false);
+Check(AppFontManager.CurrentFont.Id == "open-sans" && AppThemeManager.CurrentColorTheme == "warm"
+    && (string)app.Resources[AppFontManager.ResourceKey] == "OpenSansRegular",
+    "Logout or Premium expiry immediately applies the free font and theme.");
+Check(AppFontManager.GetSavedFont().Id == "lato" && AppThemeManager.GetSavedColorTheme() == "ocean",
+    "Losing Premium does not erase the saved appearance preference.");
+app = new Application();
+Application.Current = app;
+AppFontManager.ApplySavedFont();
+AppThemeManager.ApplySavedTheme();
+Check((string)app.Resources[AppFontManager.ResourceKey] == "OpenSansRegular" && AppThemeManager.CurrentColorTheme == "warm",
+    "A saved Premium appearance cannot bypass the access check after restart.");
+AppFontManager.SetCustomizationAllowed(true);
+AppThemeManager.SetCustomizationAllowed(true);
+Check(AppFontManager.CurrentFont.Id == "lato" && AppThemeManager.CurrentColorTheme == "ocean",
+    "Verified Premium restores the saved appearance.");
 Preferences.Set("app_font", "removed-font");
 AppFontManager.ApplySavedFont();
 Check((string)app.Resources[AppFontManager.ResourceKey] == "OpenSansRegular", "Unknown saved fonts fall back safely.");

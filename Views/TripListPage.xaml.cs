@@ -68,7 +68,10 @@ public partial class TripListPage : BasePage// ContentPage
         _usesWideLayout = wide;
         TripItemsLayout.Span = wide ? 2 : 1;
         LandscapePlanButton.IsVisible = wide;
-        PlanTripFooter.IsVisible = !wide;
+        // Wide screens only have a header action when the trip list is visible.
+        PlanTripFooter.SetBinding(IsVisibleProperty, wide
+            ? Binding.Create(static (TripListViewModel vm) => vm.ShowEmptyState)
+            : Binding.Create(static (TripListViewModel vm) => vm.ShowTrips));
     }
 
     private void OnRemindersChanged() => MainThread.BeginInvokeOnMainThread(async () => await UpdateReminderBadgesAsync());

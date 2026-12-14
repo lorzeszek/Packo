@@ -35,7 +35,7 @@ public partial class AppShell
             || Handler.MauiContext?.Services.GetService<IFontManager>() is not { } fontManager)
             return;
 
-        var font = Microsoft.Maui.Font.OfSize(AppFontManager.GetSavedFont().Family, 12);
+        var font = Microsoft.Maui.Font.OfSize(AppFontManager.CurrentFont.Family, 12);
         ApplyMenuFont(view, fontManager.GetFontFamily(font));
     }
 

@@ -61,8 +61,8 @@ internal static class BatchSearchChecks
         view.Activate(); await view.LoadAsync(trip); view.SetOnline(true);
         check(!view.ShowBuyPremium, "The places screen does not advertise Premium before Demo exhaustion");
         await view.FindCommand.ExecuteAsync(null);
-        check(!view.ShowBuyPremium && !view.HasMessage && view.CanEdit,
-            "Demo exhaustion stops discovery without a message, upsell or blocking local edits");
+        check(view.ShowBuyPremium && view.HasMessage && view.Message == "PlacesFreeSearchesExhausted" && view.CanEdit,
+            "Free search exhaustion explains the limit and offers Premium while preserving local edits");
         session.ChangeAccount("bob");
         check(!view.ShowBuyPremium, "Switching accounts clears a previous account's upsell state");
         view.Deactivate(); session.ChangeAccount("alice");
@@ -98,6 +98,52 @@ internal static class BatchSearchChecks
         await view.FindCommand.ExecuteAsync(null); await view.FindCommand.ExecuteAsync(null);
         check(finder.Requests == beforeSmall + 1 && view.Items.Count == 10,
             "A ten-place response is reused too; the app does not keep requesting until it reaches twenty");
+
+        var allowance = new SearchAllowance();
+        var premium = new PremiumViewModel(allowance, session);
+        view = new TripPlacesViewModel(repository, finder, session, new TripPlacesSessionCache(session), premium);
+        view.Activate(); view.SetOnline(true); await view.LoadAsync(trip);
+        check(view.ShowFreeSearchAllowance && premium.FreeSearchesRemaining == 5 && !view.ShowBuyPremium,
+            "The free search counter uses the account's verified server balance");
+        allowance.Remaining = 4;
+        await view.FindCommand.ExecuteAsync(null);
+        check(premium.FreeSearchesRemaining == 4 && view.ShowFreeSearchAllowance,
+            "Completing discovery refreshes the server balance without guessing how many requests were spent");
+        var beforeReuse = finder.Requests;
+        var beforeStatus = allowance.Requests;
+        await view.FindCommand.ExecuteAsync(null);
+        check(finder.Requests == beforeReuse && allowance.Requests == beforeStatus && premium.FreeSearchesRemaining == 4,
+            "Reusing a search batch spends no requests and leaves the counter unchanged");
+        var anotherTrip = trip.CopyForEditing();
+        var anotherRow = new SQLiteTrip { LocalUserId = "alice", Destination = "Another town" };
+        await db.InsertAsync(anotherRow);
+        anotherTrip.LocalTripId = anotherRow.LocalTripId;
+        anotherTrip.Destination = anotherRow.Destination;
+        await view.LoadAsync(anotherTrip);
+        check(premium.FreeSearchesRemaining == 4, "Changing trips does not grant another free search allowance");
+        allowance.Remaining = 0;
+        await premium.RefreshAsync();
+        check(view.ShowBuyPremium && premium.FreeSearchesRemaining == 0 && view.CanEdit,
+            "A zero balance offers Premium while saved places remain editable");
+        allowance.IsPremium = true;
+        await premium.RefreshAsync();
+        check(!view.ShowFreeSearchAllowance && !view.ShowBuyPremium,
+            "Premium accounts do not display a free trial counter or an exhausted-trial offer");
+        session.ChangeAccount("bob");
+        check(!view.ShowFreeSearchAllowance, "Switching accounts immediately hides the previous search balance");
+        view.Deactivate();
+    }
+    private sealed class SearchAllowance : IAccountAccessService
+    {
+        public int Remaining = 5, Requests;
+        public bool IsPremium;
+        public Task<AccountAccess> GetAsync(CancellationToken token)
+        {
+            Requests++;
+            return Task.FromResult(new AccountAccess(IsPremium ? "premium" : "demo",
+                IsPremium ? DateTimeOffset.UtcNow.AddDays(30) : null, null, null,
+                [new("search", 5, 5 - Remaining, Remaining)], DateTimeOffset.UtcNow));
+        }
     }
     private sealed class BatchFinder(IReadOnlyList<TripPlace> places) : IPlaceSuggestionService
     {

@@ -57,6 +57,7 @@ public sealed class TripPlacesViewModel : ObservableObject
     private readonly ITripPlacesRepository _repository;
     private readonly IPlaceSuggestionService _suggestions;
     private readonly ISessionService _session;
+    private readonly PremiumViewModel? _premium;
     private readonly TripPlacesSessionCache _cache;
     private readonly PlaceThumbnailLoader _thumbnails;
     private HashSet<string> _visibleThumbnailIds = [];
@@ -80,9 +81,10 @@ public sealed class TripPlacesViewModel : ObservableObject
     private static LocalizationResourceManager Strings => LocalizationResourceManager.Instance;
 
     public TripPlacesViewModel(ITripPlacesRepository repository, IPlaceSuggestionService suggestions, ISessionService session,
-        TripPlacesSessionCache cache)
+        TripPlacesSessionCache cache, PremiumViewModel? premium = null)
     {
         (_repository, _suggestions, _session, _cache) = (repository, suggestions, session, cache);
+        _premium = premium;
         _thumbnails = new(suggestions);
         _thumbnails.Loaded += preview =>
         {
@@ -140,7 +142,9 @@ public sealed class TripPlacesViewModel : ObservableObject
     public bool HasSaved => SavedCount > 0;
     public bool CanClearSaved => CanEdit && HasSaved;
     public bool HasGooglePlaces => Items.Any(x => x.IsGoogle);
-    public bool ShowBuyPremium => _demoExhausted;
+    public bool ShowBuyPremium => _demoExhausted || ShowFreeSearchAllowance && _premium?.FreeSearchesRemaining == 0;
+    public bool ShowFreeSearchAllowance => IsCurrentAccount && _session.IsAuthenticated && _premium?.FreeSearchesRemaining is not null;
+    public string FreeSearchAllowanceText => string.Format(Strings["PlacesFreeSearchesRemaining"], _premium?.FreeSearchesRemaining);
     public bool IsLoadingSavedNames => _loadingSavedNames;
     public bool HasMissingSavedNames => _state.Saved.Any(x => x.Place.IsGoogle && string.IsNullOrWhiteSpace(Hydrate(x.Place).Name));
     public bool CanRestoreSavedNames => CanEdit && ShowSaved && _online && !NeedsSignIn && !_loadingSavedNames && HasMissingSavedNames;
@@ -197,19 +201,26 @@ public sealed class TripPlacesViewModel : ObservableObject
             if (version == _loadVersion && IsCurrentAccount) Message = Strings["PlacesLoadFailed"];
         }
         finally { if (version == _loadVersion) { SetWorking(false); Refresh(); } }
-        if (version == _loadVersion && IsCurrentAccount) await RestoreSavedNamesAsync();
+        if (version == _loadVersion && IsCurrentAccount)
+        {
+            _ = RefreshAccessAsync();
+            await RestoreSavedNamesAsync();
+        }
     }
 
     public void SetOnline(bool online)
     {
         _online = online;
+        _premium?.SetOnline(online);
         if (!online) Cancel();
+        else _ = RefreshAccessAsync();
         Refresh();
     }
 
     public void Activate()
     {
         _thumbnailsActive = true;
+        if (_premium is not null) _premium.PropertyChanged += PremiumChanged;
         Strings.PropertyChanged += LanguageChanged;
         if (_session is INotifyPropertyChanged session) session.PropertyChanged += SessionChanged;
     }
@@ -217,6 +228,7 @@ public sealed class TripPlacesViewModel : ObservableObject
     public void Deactivate()
     {
         _thumbnailsActive = false;
+        if (_premium is not null) _premium.PropertyChanged -= PremiumChanged;
         _thumbnails.Suspend();
         RememberSession();
         Strings.PropertyChanged -= LanguageChanged;
@@ -237,6 +249,26 @@ public sealed class TripPlacesViewModel : ObservableObject
         Message = string.Empty;
         Refresh();
         _ = RestoreSavedNamesAsync();
+    }
+
+    private Task RefreshAccessAsync(bool afterSearch = false)
+    {
+        if (_premium is null || !_loaded || !_online || !IsCurrentAccount || !_session.IsAuthenticated)
+            return Task.CompletedTask;
+        return afterSearch ? _premium.RefreshAfterPlacesRequestAsync() : _premium.RefreshAsync();
+    }
+
+    private void PremiumChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(PremiumViewModel.FreeSearchesRemaining)) return;
+        if (_premium?.IsPremium == true)
+        {
+            _demoExhausted = false;
+            if (Message == Strings["PlacesFreeSearchesExhausted"]) Message = string.Empty;
+        }
+        OnPropertyChanged(nameof(ShowFreeSearchAllowance));
+        OnPropertyChanged(nameof(FreeSearchAllowanceText));
+        OnPropertyChanged(nameof(ShowBuyPremium));
     }
     private void SessionChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -419,6 +451,11 @@ public sealed class TripPlacesViewModel : ObservableObject
         catch (PlacesApiException ex) when (ex.IsLimitReached)
         {
             // The server has already rejected this operation before any paid Google call.
+            if (ReferenceEquals(_request, request) && IsCurrentAccount && ex.Code == "demo_exhausted")
+            {
+                _demoExhausted = true;
+                Message = Strings["PlacesFreeSearchesExhausted"];
+            }
         }
         catch (Exception ex)
         {
@@ -430,7 +467,13 @@ public sealed class TripPlacesViewModel : ObservableObject
         }
         finally
         {
-            if (ReferenceEquals(_request, request)) { _request = null; SetWorking(false); Refresh(); }
+            if (ReferenceEquals(_request, request))
+            {
+                _request = null;
+                SetWorking(false);
+                Refresh();
+                _ = RefreshAccessAsync(afterSearch: true);
+            }
         }
     }
 
@@ -531,7 +574,8 @@ public sealed class TripPlacesViewModel : ObservableObject
         foreach (var card in Items) card.Thumbnail = _thumbnails.Get(card.Place.Thumbnail);
         foreach (var name in new[] { nameof(Destination), nameof(IsOffline), nameof(ShowSaved), nameof(ShowSuggestions),
             nameof(SavedTabLabel), nameof(SuggestionsTabLabel), nameof(Sort), nameof(SortLabel), nameof(EmptyText), nameof(NeedsSignIn),
-            nameof(SavedCount), nameof(HasSaved), nameof(HasGooglePlaces), nameof(ShowBuyPremium) }) OnPropertyChanged(name);
+            nameof(SavedCount), nameof(HasSaved), nameof(HasGooglePlaces), nameof(ShowBuyPremium),
+            nameof(ShowFreeSearchAllowance), nameof(FreeSearchAllowanceText) }) OnPropertyChanged(name);
         RememberSession();
         RefreshCommands();
         UpdateVisibleThumbnails();

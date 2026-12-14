@@ -107,6 +107,9 @@
                             Margin="0" FontSize="13" FontAttributes="Bold" />
                 </Grid>
             </VerticalStackLayout>
+            <Label Text="{Binding FreeSearchAllowanceText}" IsVisible="{Binding ShowFreeSearchAllowance}"
+                   FontSize="12" LineBreakMode="WordWrap" AutomationId="FreePlaceSearchesRemaining"
+                   TextColor="{DynamicResource PackoSecondaryText}" />
             <HorizontalStackLayout IsVisible="{Binding IsWorking}" Spacing="10">
                 <ActivityIndicator IsRunning="{Binding IsWorking}" Color="{DynamicResource PackoAccent}" WidthRequest="24" />
                 <Label Text="{loc:Translate PlacesWorking}" FontSize="13" VerticalOptions="Center"
@@ -114,6 +117,9 @@
             </HorizontalStackLayout>
             <Label Text="{Binding Message}" IsVisible="{Binding HasMessage}" FontSize="13" LineBreakMode="WordWrap"
                    TextColor="{DynamicResource PackoAccentStrong}" />
+            <Button Text="{loc:Translate BuyPremium}" IsVisible="{Binding ShowBuyPremium}"
+                    Clicked="OnPremiumClicked" AutomationId="PlacesGetPremiumButton"
+                    Style="{StaticResource PlaceActionButton}" HorizontalOptions="Start" />
         </VerticalStackLayout>
     <CollectionView x:Name="PlaceList" Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None" Margin="22,0,22,0"
                     Scrolled="OnPlaceListScrolled" SizeChanged="OnPlaceListSizeChanged">

@@ -88,15 +88,29 @@
                                                     <Setter Property="BackgroundColor" Value="{DynamicResource PackoAccentSoft}" />
                                                 </DataTrigger>
                                             </Border.Triggers>
-                                            <Grid ColumnDefinitions="*,Auto,20" ColumnSpacing="10" MinimumHeightRequest="50">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,20" ColumnSpacing="10" MinimumHeightRequest="50">
+                                                <Grid.Triggers>
+                                                    <DataTrigger TargetType="Grid" Binding="{Binding IsEnabled}" Value="False">
+                                                        <Setter Property="Opacity" Value="0.5" />
+                                                    </DataTrigger>
+                                                </Grid.Triggers>
                                                 <Label Text="{Binding DisplayName}" FontSize="15" Margin="10,8,0,8"
                                                        VerticalOptions="Center" InputTransparent="True" LineBreakMode="WordWrap"
                                                        TextColor="{DynamicResource PackoPrimaryText}" />
                                                 <views:ColorThemeSwatch Grid.Column="1" VerticalOptions="Center" />
-                                                <Label Grid.Column="2" Text="✓" IsVisible="{Binding IsSelected}" FontFamily="OpenSansRegular" FontSize="16"
+                                                <Label Grid.Column="2" Text="Premium" FontSize="11" VerticalOptions="Center"
+                                                       TextColor="{DynamicResource PackoSecondaryText}" IsVisible="False">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsEnabled}" Value="False">
+                                                            <Setter Property="IsVisible" Value="True" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                                <Label Grid.Column="3" Text="✓" IsVisible="{Binding IsSelected}" FontFamily="OpenSansRegular" FontSize="16"
                                                        VerticalOptions="Center" InputTransparent="True"
                                                        TextColor="{DynamicResource PackoAccentStrong}" />
-                                                <Button Grid.ColumnSpan="3" BackgroundColor="Transparent" BorderWidth="0"
+                                                <Button Grid.ColumnSpan="4" BackgroundColor="Transparent" BorderWidth="0"
+                                                        IsEnabled="{Binding IsEnabled}"
                                                         CornerRadius="10" CommandParameter="{Binding .}"
                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:SettingsViewModel}}, Path=SelectColorThemeCommand}"
                                                         AutomationId="{Binding Id}"

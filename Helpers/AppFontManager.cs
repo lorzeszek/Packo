@@ -8,6 +8,7 @@ public static class AppFontManager
     public const string ResourceKey = "PackoFontFamily";
 
     public static event EventHandler? FontChanged;
+    public static bool CustomizationAllowed { get; private set; }
 
     public static IReadOnlyList<AppFont> Fonts { get; } = (AppFont[])
     [
@@ -19,15 +20,24 @@ public static class AppFontManager
     ];
 
     public static AppFont GetSavedFont() => Find(Preferences.Get(PreferenceKey, Fonts[0].Id));
+    public static AppFont CurrentFont => CustomizationAllowed ? GetSavedFont() : Fonts[0];
+
+    public static void SetCustomizationAllowed(bool allowed)
+    {
+        if (CustomizationAllowed == allowed) return;
+        CustomizationAllowed = allowed;
+        ApplySavedFont();
+    }
 
     public static void SetFont(string id)
     {
         var font = Find(id);
+        if (!CustomizationAllowed && font != Fonts[0]) return;
         Preferences.Set(PreferenceKey, font.Id);
         Apply(font);
     }
 
-    public static void ApplySavedFont() => Apply(GetSavedFont());
+    public static void ApplySavedFont() => Apply(CurrentFont);
 
     private static AppFont Find(string id) => Fonts.FirstOrDefault(font => font.Id == id) ?? Fonts[0];
 

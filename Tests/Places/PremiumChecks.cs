@@ -10,7 +10,7 @@ internal static class PremiumChecks
     public static async Task RunAsync(Action<bool,string> check)
     {
         var demo = new AccountAccess("demo", null, null, null,
-            [new("search",3,1,2,2),new("details",10,2,8,8),new("photo",10,3,7,6),new("website",5,0,5,5)], DateTimeOffset.UtcNow);
+            [new("search",5,1,4,4),new("details",10,2,8,8),new("photo",10,3,7,6),new("website",5,0,5,5)], DateTimeOffset.UtcNow);
         var transport = new AccessTransport(demo);
         var parsed = await new AccountAccessService(transport).GetAsync(CancellationToken.None);
         check(parsed.Plan == "demo" && parsed.Quotas.Count == 4
@@ -97,7 +97,32 @@ internal static class PremiumChecks
         await abandoned;
         check(view.IsPremium && !view.HasMessage && !view.IsWorking,
             "Returning to Settings can refresh immediately while an older cancelled access check is still completing");
+        service.Value = demo;
+        await view.RefreshAsync();
+        service.Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var oldBalance = service.Pending;
+        var oldStatus = view.RefreshAsync();
+        service.Pending = null;
+        service.Value = demo with { Quotas = [new("search", 5, 2, 3)] };
+        await view.RefreshAfterPlacesRequestAsync();
+        oldBalance.SetResult(demo);
+        await oldStatus;
+        check(view.FreeSearchesRemaining == 3,
+            "A late status response started before discovery cannot restore the old free search balance");
+        service.Fail = true;
+        await view.RefreshAfterPlacesRequestAsync();
+        check(view.FreeSearchesRemaining is null,
+            "A failed balance refresh after discovery hides the unknown total instead of displaying stale credits");
+        service.Fail = false;
         view.Deactivate();
+        session.ChangeAccount("carol");
+        check(!view.IsPremium && !view.HasAccess,
+            "Account changes clear Premium even when its page is closed");
+        service.Value = premium with { PremiumUntil = DateTimeOffset.UtcNow.AddMilliseconds(120) };
+        await view.RefreshAsync();
+        check(view.IsPremium, "A short grant is active before its expiry");
+        await Task.Delay(180);
+        check(!view.IsPremium, "A Premium grant expires even while its page is closed");
         check(new PlacesApiException("demo_exhausted").ResourceKey == "PlacesDemoExhausted"
             && new PlacesApiException("premium_limit").ResourceKey == "PlacesPremiumLimit",
             "Demo and Premium allowance exhaustion retain distinct API resource keys");

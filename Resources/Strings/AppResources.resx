@@ -26,7 +26,7 @@
   <data name="TripsEyebrow" xml:space="preserve"><value>YOUR GETAWAYS</value></data>
   <data name="TripsIntro" xml:space="preserve"><value>All your plans and memories, in one place.</value></data>
   <data name="NextAdventureWaiting" xml:space="preserve"><value>Your next adventure is waiting</value></data>
-  <data name="CreateTripToPack" xml:space="preserve"><value>Create a trip to start planning what to pack.</value></data>
+  <data name="CreateTripToPack" xml:space="preserve"><value>Plan your first trip — choose a destination, discover places to visit and get ready to go.</value></data>
   <data name="PastTrip" xml:space="preserve"><value>PAST TRIP</value></data>
   <data name="PlanTrip" xml:space="preserve"><value>Plan a trip</value></data>
   <data name="PackingEyebrow" xml:space="preserve"><value>ONE THING AT A TIME</value></data>
@@ -437,6 +437,12 @@
   <data name="PremiumOfferSubtitle" xml:space="preserve"><value>Discover places worth stopping for.</value></data>
   <data name="PremiumBenefitPlaces" xml:space="preserve"><value>More attractions, photos and website previews</value></data>
   <data name="PremiumBenefitThemes" xml:space="preserve"><value>Extra app themes</value></data>
+  <data name="PremiumBenefitFonts" xml:space="preserve"><value>Fonts</value></data>
+  <data name="PremiumBenefitTrips" xml:space="preserve"><value>Unlimited active and upcoming trips</value></data>
+  <data name="TripLimitReachedTitle" xml:space="preserve"><value>Your next adventure</value></data>
+  <data name="TripLimitReachedMessage" xml:space="preserve"><value>The free plan includes up to 3 active and upcoming trips. Get Premium to plan more at the same time. Completed trips do not count toward this limit.</value></data>
+  <data name="PlacesFreeSearchesRemaining" xml:space="preserve"><value>Free searches left: {0}</value></data>
+  <data name="PlacesFreeSearchesExhausted" xml:space="preserve"><value>You’ve used your 5 free place searches. Get Premium to discover more places for your trips.</value></data>
   <data name="PremiumBenefitNoAds" xml:space="preserve"><value>An ad-free experience</value></data>
   <data name="PremiumComingLater" xml:space="preserve"><value>Planned</value></data>
   <data name="PremiumMonthlyPlan" xml:space="preserve"><value>Monthly</value></data>

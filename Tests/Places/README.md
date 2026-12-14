@@ -24,9 +24,13 @@ Premium refresh checks retain the last verified account display during loading
 and network failures and assert that no payment-offer notification flashes.
 Offer checks cover the annual savings calculation and plan selection without a
 purchase. Batch checks cover 20/10/empty results, repeated clicks, local save/remove
-updates, invalidation after removing an excluded place and silent quota/rate limits.
-Quota stops preserve local edits and previously loaded names without showing a
-message or Premium upsell; non-limit service failures still report the failed action.
+updates, invalidation after removing an excluded place and quota/rate limits.
+Free search exhaustion shows a localized message and Premium action. Other quota
+stops preserve local edits and previously loaded names silently; non-limit service
+failures still report the failed action. Database checks cover the upgrade from
+three to five lifetime searches without resetting usage, including redeployment.
+Counter checks use verified account balances, refresh after discovery, reuse through
+cached batches and trip navigation, zero-balance offers, Premium and account changes.
 Session/UI checks cover trip navigation and page recreation without extra searches,
 account/restart cache clearing, visible suggestion counts, rapid/stale Save taps,
 legacy duplicate repair, visited-first/unvisited-first and alphabetical sorting.

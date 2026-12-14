@@ -8,6 +8,7 @@ namespace Packo.Repositories.Interfaces
     public interface ITripRepository
     {
         Task<int> AddTripAsync(TripDTO trip, bool deferRemoteSync = false);
+        Task<bool> CanCreateActiveTripAsync() => Task.FromResult(true);
         Task<bool> UpdateTripCoverAsync(TripDTO trip, CoverThemeType coverTheme) => Task.FromResult(false);
         Task<TripDTO?> GetTripAsync(TripDTO trip);
         Task<TripDTO?> GetLocalTripAsync(int localTripId, string localUserId);

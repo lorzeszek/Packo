@@ -28,12 +28,25 @@ check((await reserve('search')).reason === 'plan_limit' && (await reserve('searc
   'Demo stops at its lifetime search allowance before any Google request');
 check((await db.query('SELECT sum(used)::int AS n FROM packo_private.places_global_usage')).rows[0].n === dailyBefore,
   'An exhausted plan does not debit the original pilot counters');
+const freeSearchMigration = await readFile(new URL('../../../Database/Migrations/20261214_update_free_places_search_limit.sql', import.meta.url), 'utf8');
+await db.exec(freeSearchMigration);
+snapshot = await access();
+check(snapshot.quotas.find(q=>q.action==='search').limit === 5
+  && snapshot.quotas.find(q=>q.action==='search').used === 3
+  && snapshot.quotas.find(q=>q.action==='search').remaining === 2,
+  'The five-search migration preserves the three requests already used by an existing account');
+for(let i=0;i<2;i++){ await cooldown(); assert.equal((await reserve('search')).allowed,true); }
+check((await reserve('search')).reason === 'plan_limit'
+  && (await access()).quotas.find(q=>q.action==='search').used === 5,
+  'Free search access stops after five requests across the account');
+check((await access(other)).quotas.find(q=>q.action==='search').remaining === 5,
+  'Another free account receives its own five-search allowance');
 await db.exec(`SELECT packo_private.grant_premium_by_email('TESTER@example.test',30)`);
 snapshot = await access();
 check(snapshot.plan === 'premium' && snapshot.source === 'manual' && snapshot.premiumUntil
   && snapshot.quotas.find(q=>q.action==='search').used === 0 && snapshot.periodEnd,
   'A manual email lookup grants expiring Premium to the canonical Auth UUID');
-check(snapshot.quotas.find(q=>q.action==='search').todayRemaining === 7 && snapshot.dailyResetAt,
+check(snapshot.quotas.find(q=>q.action==='search').todayRemaining === 5 && snapshot.dailyResetAt,
   'Displayed daily availability also respects existing account and shared pilot caps');
 check((await access(other)).plan === 'demo', 'A grant cannot affect another account');
 await cooldown();
@@ -74,6 +87,7 @@ await assert.rejects(()=>db.exec(`SELECT packo_private.grant_premium_by_email('t
 check(true, 'Manual grants require an existing account and a positive expiry');
 const beforeRedeploy = await access();
 await db.exec(await readFile(new URL('../../../Database/Migrations/20261124_add_premium_pilot.sql', import.meta.url), 'utf8'));
+await db.exec(freeSearchMigration);
 const afterRedeploy = await access();
 check(afterRedeploy.plan === beforeRedeploy.plan
   && JSON.stringify(afterRedeploy.quotas) === JSON.stringify(beforeRedeploy.quotas),

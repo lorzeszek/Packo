@@ -15,6 +15,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Places limit diagnostics migration failed. The function was not deployed.' }
     & supabase db query "--remote=$ProjectRef" --file (Join-Path $placesRepoRoot 'Database/Migrations/20261124_add_premium_pilot.sql') --yes --agent=no
     if ($LASTEXITCODE -ne 0) { throw 'Premium pilot migration failed. The function was not deployed.' }
+    & supabase db query "--remote=$ProjectRef" --file (Join-Path $placesRepoRoot 'Database/Migrations/20261214_update_free_places_search_limit.sql') --yes --agent=no
+    if ($LASTEXITCODE -ne 0) { throw 'Free Places search limit migration failed. The function was not deployed.' }
     & supabase functions deploy trip-places "--remote=$ProjectRef" --use-api --yes --agent=no
     if ($LASTEXITCODE -ne 0) { throw 'Places Edge Function deployment failed.' }
     Write-Output 'Places quota and trip-places deployed. Test a search from a signed-in app session.'

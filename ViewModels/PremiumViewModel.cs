@@ -13,8 +13,10 @@ public sealed class PremiumViewModel : ObservableObject
     private readonly IAccountAccessService _access;
     private readonly ISessionService _session;
     private CancellationTokenSource? _request;
+    private CancellationTokenSource? _expiry;
     private AccountAccess? _snapshot;
     private string? _snapshotAccount;
+    private bool _searchBalanceKnown;
     private bool _online, _working, _active;
     private string _message = string.Empty;
     private bool _annualSelected = true;
@@ -27,6 +29,9 @@ public sealed class PremiumViewModel : ObservableObject
         RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => CanRefresh);
         SelectMonthlyCommand = new RelayCommand(() => AnnualSelected = false);
         SelectAnnualCommand = new RelayCommand(() => AnnualSelected = true);
+        // This view model is shared by the app and both Premium entry points.
+        // Account changes must invalidate appearance access even while Settings is closed.
+        if (_session is INotifyPropertyChanged changes) changes.PropertyChanged += SessionChanged;
     }
     public IAsyncRelayCommand RefreshCommand { get; }
     public IRelayCommand SelectMonthlyCommand { get; }
@@ -51,7 +56,10 @@ public sealed class PremiumViewModel : ObservableObject
     public bool IsWorking => _working;
     public bool CanRefresh => _online && _session.IsAuthenticated && !_session.GlobalIsBusy && !_working;
     public bool HasAccess => _snapshot is not null && _snapshotAccount == _session.UserId;
-    public bool IsPremium => HasAccess && _snapshot?.Plan == "premium";
+    public int? FreeSearchesRemaining => _searchBalanceKnown && HasAccess && _session.IsAuthenticated && _snapshot?.Plan == "demo"
+        ? _snapshot.Quotas.FirstOrDefault(quota => quota.Action == "search")?.Remaining : null;
+    public bool IsPremium => HasAccess && _session.IsAuthenticated && _snapshot?.Plan == "premium"
+        && _snapshot.PremiumUntil > DateTimeOffset.UtcNow;
     public string SettingsButtonLabel => Strings[!HasAccess ? "PremiumAccessStatus"
         : IsPremium ? "PremiumYourPlan" : "BuyPremium"];
     public string SettingsDescription => IsPremium ? AccessDescription
@@ -80,14 +88,12 @@ public sealed class PremiumViewModel : ObservableObject
         if (_active) return;
         _active = true;
         if (_snapshotAccount != _session.UserId) ClearAccess();
-        if (_session is INotifyPropertyChanged session) session.PropertyChanged += SessionChanged;
         Strings.PropertyChanged += LanguageChanged;
     }
     public void Deactivate()
     {
         _active = false;
         CancelRequest();
-        if (_session is INotifyPropertyChanged session) session.PropertyChanged -= SessionChanged;
         Strings.PropertyChanged -= LanguageChanged;
     }
     private void SessionChanged(object? sender, PropertyChangedEventArgs e)
@@ -96,11 +102,32 @@ public sealed class PremiumViewModel : ObservableObject
             or nameof(ISessionService.LocalUserId) or nameof(ISessionService.IsAuthenticated)
             or nameof(ISessionService.GlobalIsBusy))) return;
         CancelRequest();
-        if (_snapshotAccount != _session.UserId) ClearAccess();
+        if (_snapshotAccount != _session.UserId || !_session.IsAuthenticated) ClearAccess();
         _message = string.Empty;
         Notify();
     }
-    private void ClearAccess() { _snapshot = null; _snapshotAccount = null; Quotas.Clear(); }
+    private void ClearAccess()
+    {
+        _expiry?.Cancel();
+        _searchBalanceKnown = false;
+        _snapshot = null; _snapshotAccount = null; Quotas.Clear();
+    }
+
+    private async Task NotifyAtExpiryAsync(DateTimeOffset until)
+    {
+        _expiry?.Cancel();
+        using var expiry = new CancellationTokenSource();
+        _expiry = expiry;
+        try
+        {
+            // Long grants may exceed Task.Delay's maximum supported interval.
+            while (until > DateTimeOffset.UtcNow)
+                await Task.Delay(TimeSpan.FromSeconds(Math.Clamp((until - DateTimeOffset.UtcNow).TotalSeconds, 0.001, 86400)), expiry.Token);
+            Notify();
+        }
+        catch (OperationCanceledException) { }
+        finally { if (ReferenceEquals(_expiry, expiry)) _expiry = null; }
+    }
     private void CancelRequest()
     {
         var request = _request;
@@ -109,6 +136,13 @@ public sealed class PremiumViewModel : ObservableObject
         request?.Cancel();
     }
     private void LanguageChanged(object? sender, PropertyChangedEventArgs e) { RebuildQuotas(); Notify(); }
+    public Task RefreshAfterPlacesRequestAsync()
+    {
+        // A status response started before the search may contain the old balance.
+        CancelRequest();
+        _searchBalanceKnown = false;
+        return RefreshAsync();
+    }
     public async Task RefreshAsync()
     {
         if (_working) return;
@@ -131,6 +165,9 @@ public sealed class PremiumViewModel : ObservableObject
             if (account != _session.UserId || !_session.IsAuthenticated || !ReferenceEquals(_request, request)) return;
             _snapshot = result;
             _snapshotAccount = account;
+            _searchBalanceKnown = true;
+            _expiry?.Cancel();
+            if (IsPremium && result.PremiumUntil is { } until) _ = NotifyAtExpiryAsync(until);
             RebuildQuotas();
         }
         catch (OperationCanceledException) { }
@@ -160,7 +197,7 @@ public sealed class PremiumViewModel : ObservableObject
     }
     private void Notify()
     {
-        foreach (var name in new[] { nameof(IsWorking), nameof(CanRefresh), nameof(HasAccess), nameof(IsPremium), nameof(PlanLabel),
+        foreach (var name in new[] { nameof(IsWorking), nameof(CanRefresh), nameof(HasAccess), nameof(IsPremium), nameof(FreeSearchesRemaining), nameof(PlanLabel),
             nameof(SettingsButtonLabel), nameof(SettingsDescription),
             nameof(AccessDescription), nameof(RenewalDescription), nameof(SourceDescription), nameof(DailyDescription), nameof(Message), nameof(HasMessage) }) OnPropertyChanged(name);
         foreach (var name in new[] { nameof(MonthlySelected), nameof(AnnualSelected), nameof(ShowOffer), nameof(MonthlyPriceText),

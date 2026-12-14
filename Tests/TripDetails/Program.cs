@@ -80,6 +80,7 @@ var tripListSession = new Session { RecoverSession = force => force ? sessionRec
 var tripList = new TripListViewModel(null!, null!, tripListSession, null!, localTrips, null!, tripListPreload, null!);
 await tripList.OnAppearingAsync();
 Check(tripList.HasLoadError, "The Trips list offers retry after a failed request");
+Check(!tripList.ShowEmptyState, "A load error is not shown as an empty Trips list");
 var retryTrips = tripList.RetryLoadCommand.ExecuteAsync(null);
 Check(!retryTrips.IsCompleted && !tripListPreload.ForceRefresh,
     "Retry on the Trips list waits for session recovery before making a new request");
@@ -88,12 +89,24 @@ sessionRecovered.SetResult(true);
 await retryTrips;
 Check(tripListPreload.ForceRefresh && tripList.ShowTrips && tripList.Trips.Single().TripModel == later,
     "After session recovery, retry reloads and displays the Trips list");
+Check(tripList.HasTrips && !tripList.ShowEmptyState, "Loaded trips hide the first-trip invitation");
+tripList.Trips.Clear();
+Check(tripList.ShowEmptyState && !tripList.HasTrips,
+    "Removing the last trip shows the first-trip invitation immediately");
+tripListPreload.Trips = [];
+await tripList.RetryLoadCommand.ExecuteAsync(null);
+Check(tripList.ShowEmptyState && !tripList.IsLoading && !tripList.HasLoadError,
+    "Loading an empty guest account shows the first-trip invitation");
+tripList.Trips.Add(new TripViewModel(later));
+Check(!tripList.ShowEmptyState && tripList.HasTrips, "Adding a first trip hides the invitation immediately");
 
 await TripDeletionChecks.RunAsync();
+await EmptyTripListChecks.RunAsync();
 await TripScheduleChecks.RunAsync();
 TripGroupingChecks.Run();
 await CompletedTripChecks.RunAsync();
 await TripCreationChecks.RunAsync();
+await TripPlanLimitChecks.RunAsync();
 await FastTripCreationChecks.RunAsync();
 await FastTripEditChecks.RunAsync();
 await TripCoverChecks.RunAsync();

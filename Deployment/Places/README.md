@@ -16,12 +16,13 @@ the existing project's `GOOGLE_PLACES_API_KEY` Edge Function secret.
 
    This applies `Database/Migrations/20261122_add_places_quota.sql` followed by
    `Database/Migrations/20261122_describe_places_limits.sql`, then
-   `Database/Migrations/20261124_add_premium_pilot.sql`, and deploys
+   `Database/Migrations/20261124_add_premium_pilot.sql`, then
+   `Database/Migrations/20261214_update_free_places_search_limit.sql`, and deploys
    only `trip-places`, using API-based bundling without Docker. It does not push the
    repository's older migrations or delete any other functions. The script defaults
    to the same project as `SupabaseService.ProjectUrl`.
 
-If using the Dashboard instead, execute the three migrations in that order in the SQL Editor and
+If using the Dashboard instead, execute the four migrations in that order in the SQL Editor and
 deploy `supabase/functions/trip-places/index.ts` with its `handler.mjs` module.
 Gateway JWT verification is disabled in `supabase/config.toml` because the handler
 validates each bearer token with Supabase Auth, rejecting anonymous users before
@@ -97,9 +98,9 @@ allowances, and the Google Play integration still needed before accepting paymen
 - `websiteUri` uses a separate Place Details Enterprise call, only on a website tap.
 - Google Places data is not sent to the app's AI provider. The server queries the
   destination directly and displays Google's returned names and addresses.
-- Quota and rate limits quietly stop discovery, saved-name loading and website
-  lookups. The compact places screen shows no limit messages or inline Premium
-  offer; the Premium screen remains available from Settings. Other failed user
+- Exhausting the five free, per-account lifetime searches shows an explanation and
+  a **Get Premium** button. Other quota and rate limits quietly stop discovery,
+  saved-name loading and website lookups. Other failed user
   actions retain their error feedback.
 
 Daily pilot caps, in UTC:

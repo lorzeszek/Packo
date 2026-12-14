@@ -65,7 +65,7 @@ public partial class SettingsDropdown : ContentView
 
     private void OnOptionClicked(object? sender, EventArgs e)
     {
-        if (sender is not Button { CommandParameter: SettingsOption option }) return;
+        if (sender is not Button { CommandParameter: SettingsOption { IsEnabled: true } option }) return;
         SelectedItem = option;
         IsExpanded = false;
     }

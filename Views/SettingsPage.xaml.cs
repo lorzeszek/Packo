@@ -28,6 +28,8 @@ public partial class SettingsPage : BasePage
         base.OnAppearing();
         if (_active) return;
         _active = true;
+        _viewModel.RefreshAppearanceAccess();
+        _viewModel.Premium.PropertyChanged += OnPremiumPropertyChanged;
         _viewModel.RefreshColorThemePreviews();
         AppThemeManager.AppearanceChanged += OnAppearanceChanged;
         _viewModel.Premium.Activate();
@@ -40,6 +42,7 @@ public partial class SettingsPage : BasePage
     protected override void OnDisappearing()
     {
         _active = false;
+        _viewModel.Premium.PropertyChanged -= OnPremiumPropertyChanged;
         AppThemeManager.AppearanceChanged -= OnAppearanceChanged;
         _viewModel.CollapseDropdowns();
         Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
@@ -49,6 +52,11 @@ public partial class SettingsPage : BasePage
     }
 
     private void OnAppearanceChanged(object? sender, EventArgs e) => _viewModel.RefreshColorThemePreviews();
+
+    private void OnPremiumPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PremiumViewModel.IsPremium)) _viewModel.RefreshAppearanceAccess();
+    }
 
     private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e) =>
         MainThread.BeginInvokeOnMainThread(async () =>

@@ -7,6 +7,7 @@ using Packo.Repositories.Models;
 using Packo.Services.Interfaces;
 using SQLite;
 using System.Text.Json;
+using Packo.Helpers;
 
 namespace Packo.Repositories
 {
@@ -16,16 +17,19 @@ namespace Packo.Repositories
         private readonly ITripRepository _remote;
         private readonly SQLiteAsyncConnection _pendingDb;
         private readonly ISessionService _sessionService;
+        private readonly Func<bool> _hasPremium;
         private readonly SemaphoreSlim _pendingSyncGate = new(1, 1);
 
         public event Action<TripDTO, string>? TripChanged;
 
-        public SyncTripRepository(ITripRepository local, ITripRepository remote, ISessionService sessionService, SQLiteAsyncConnection pendingDb)
+        public SyncTripRepository(ITripRepository local, ITripRepository remote, ISessionService sessionService, SQLiteAsyncConnection pendingDb,
+            Func<bool>? hasPremium = null)
         {
             _local = local;
             _remote = remote;
             _sessionService = sessionService;
             _pendingDb = pendingDb;
+            _hasPremium = hasPremium ?? (() => false);
             if (_remote is not null)
                 _remote.TripChanged += OnRemoteTripChanged;
         }
@@ -83,12 +87,22 @@ namespace Packo.Repositories
             return id;
         }
 
+        public async Task<bool> CanCreateActiveTripAsync()
+        {
+            if (_hasPremium()) return true;
+            var account = _sessionService.LocalUserId;
+            var rows = await _pendingDb.Table<SQLiteTrip>().Where(row => row.LocalUserId == account && !row.IsInTrash).ToListAsync();
+            return account == _sessionService.LocalUserId && rows.Count(row =>
+                TripPlanLimits.UsesActiveSlot(Local.LocalTripRepository.ToTrip(row), DateTimeOffset.UtcNow)) < TripPlanLimits.FreeActiveTrips;
+        }
+
         private async Task<int> AddTripLocallyAsync(TripDTO trip)
         {
             // Commit the trip and its upload together before opening its details.
             // The queue survives closing the app or losing connectivity.
             await _pendingDb.RunInTransactionAsync(db =>
             {
+                EnsureTripLimit(db, trip);
                 var row = Local.LocalTripRepository.ToRow(trip);
                 db.Insert(row);
                 trip.LocalTripId = row.LocalTripId;
@@ -130,7 +144,13 @@ namespace Packo.Repositories
 
         private async Task<int> AddTripCoreAsync(TripDTO trip)
         {
-            int localTripId = await _local.AddTripAsync(trip);
+            var row = Local.LocalTripRepository.ToRow(trip);
+            await _pendingDb.RunInTransactionAsync(db =>
+            {
+                EnsureTripLimit(db, trip);
+                db.Insert(row);
+            });
+            var localTripId = row.LocalTripId;
 
             trip.LocalTripId = localTripId;
 
@@ -258,6 +278,7 @@ namespace Packo.Repositories
                 if (current is null || current.IsInTrash || current.IsJoinedTrip
                     || _sessionService.LocalUserId != trip.LocalUserId)
                     throw new InvalidOperationException("The trip is no longer available for editing.");
+                EnsureTripLimit(db, trip, Local.LocalTripRepository.ToTrip(current));
                 trip.RemoteTripId = current.RemoteTripId ?? 0;
                 // Preserve a late cover only while its destination, dates and purpose still match.
                 trip.CoverTheme = HasSameCoverContext(Local.LocalTripRepository.ToTrip(current), trip)
@@ -276,6 +297,15 @@ namespace Packo.Repositories
             string.Equals(first.Destination.Trim(), second.Destination.Trim(), StringComparison.OrdinalIgnoreCase)
             && first.StartDate?.Date == second.StartDate?.Date && first.EndDate?.Date == second.EndDate?.Date
             && first.TripType == second.TripType;
+
+        private void EnsureTripLimit(SQLiteConnection db, TripDTO trip, TripDTO? current = null)
+        {
+            if (_sessionService.LocalUserId != trip.LocalUserId)
+                throw new InvalidOperationException("The trip account has changed.");
+            var trips = db.Table<SQLiteTrip>().Where(row => row.LocalUserId == trip.LocalUserId && !row.IsInTrash)
+                .ToList().Select(Local.LocalTripRepository.ToTrip);
+            TripPlanLimits.EnsureCanSave(trips, trip, current, _hasPremium(), DateTimeOffset.UtcNow);
+        }
 
         private static void SaveQueuedTrip(SQLiteConnection db, TripDTO trip)
         {

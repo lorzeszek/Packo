@@ -342,6 +342,12 @@ namespace Packo.ViewModels
 
                 trip.LocalTripId = await _tripRepository.AddTripAsync(trip, deferRemoteSync: true);
             }
+            catch (TripLimitReachedException)
+            {
+                Session.GlobalIsBusy = false;
+                await ShowTripLimitAsync();
+                return;
+            }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
@@ -394,7 +400,7 @@ namespace Packo.ViewModels
 
         private async Task SaveTripAsync()
         {
-            var trip = _editingTrip!;
+            var trip = _editingTrip!.CopyForEditing();
             var coverContextChanged = !string.Equals(trip.Destination.Trim(), Destination.Trim(), StringComparison.OrdinalIgnoreCase)
                 || trip.StartDate?.Date != StartDateTime.Date || trip.EndDate?.Date != EndDateTime.Date
                 || trip.TripType != SelectedTripTypeOption.Value;
@@ -411,6 +417,11 @@ namespace Packo.ViewModels
             {
                 await _tripRepository.UpdateTripAsync(trip, deferRemoteSync: true);
             }
+            catch (TripLimitReachedException)
+            {
+                await ShowTripLimitAsync();
+                return;
+            }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Trip edit could not be saved locally: {ex}");
@@ -418,6 +429,7 @@ namespace Packo.ViewModels
                     LocalizationResourceManager.Instance["SaveTripError"]);
                 return;
             }
+            _editingTrip = trip;
             await Shell.Current.GoToAsync("..");
             EditCompletion = coverContextChanged
                 ? Task.WhenAll(SyncTripsAsync(), SelectCoverAsync(trip.CopyForEditing()))
@@ -425,6 +437,14 @@ namespace Packo.ViewModels
         }
 
         internal Task EditCompletion { get; private set; } = Task.CompletedTask;
+
+        private static async Task ShowTripLimitAsync()
+        {
+            var strings = LocalizationResourceManager.Instance;
+            if (await ConfirmPopup.AskAsync(strings["TripLimitReachedTitle"], strings["TripLimitReachedMessage"],
+                strings["BuyPremium"], strings["Cancel"]))
+                await Shell.Current.GoToAsync("Premium");
+        }
 
         private bool CanCreateTrip()
             => !string.IsNullOrWhiteSpace(Destination)

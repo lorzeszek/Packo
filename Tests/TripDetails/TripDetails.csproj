@@ -28,6 +28,7 @@
     <Compile Include="../../Models/DTO/TripDocumentDTO.cs" Link="TripDocumentDTO.cs" />
     <Compile Include="../../Models/Supabase/TripItemsStatsSupabase.cs" Link="TripItemsStatsSupabase.cs" />
     <Compile Include="../../Helpers/TripSchedule.cs" Link="TripSchedule.cs" />
+    <Compile Include="../../Helpers/TripPlanLimits.cs" Link="TripPlanLimits.cs" />
     <Compile Include="../../Helpers/TripSupabaseJsonConverter.cs" Link="TripSupabaseJsonConverter.cs" />
     <Compile Include="../../Helpers/Mappers.cs" Link="Mappers.cs" />
     <Compile Include="../../Models/Enums/TripStatus.cs" Link="TripStatus.cs" />

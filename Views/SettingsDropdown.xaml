@@ -53,7 +53,12 @@
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PackoAccentSoft}" />
                                 </DataTrigger>
                             </Border.Triggers>
-                            <Grid ColumnDefinitions="*,20" ColumnSpacing="10" MinimumHeightRequest="50">
+                            <Grid ColumnDefinitions="*,Auto,20" ColumnSpacing="10" MinimumHeightRequest="50">
+                                <Grid.Triggers>
+                                    <DataTrigger TargetType="Grid" Binding="{Binding IsEnabled}" Value="False">
+                                        <Setter Property="Opacity" Value="0.5" />
+                                    </DataTrigger>
+                                </Grid.Triggers>
                                 <Label Text="{Binding DisplayName}" FontSize="15" Margin="10,8,0,8"
                                        VerticalOptions="Center" InputTransparent="True" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource PackoPrimaryText}">
@@ -63,10 +68,19 @@
                                         </DataTrigger>
                                     </Label.Triggers>
                                 </Label>
-                                <Label Grid.Column="1" Text="✓" IsVisible="{Binding IsSelected}" FontFamily="OpenSansRegular"
+                                <Label Grid.Column="1" Text="Premium" FontSize="11" VerticalOptions="Center"
+                                       TextColor="{DynamicResource PackoSecondaryText}" IsVisible="False">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsEnabled}" Value="False">
+                                            <Setter Property="IsVisible" Value="True" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Grid.Column="2" Text="✓" IsVisible="{Binding IsSelected}" FontFamily="OpenSansRegular"
                                        FontSize="16" VerticalOptions="Center" InputTransparent="True"
                                        TextColor="{DynamicResource PackoAccentStrong}" />
-                                <Button Grid.ColumnSpan="2" BackgroundColor="Transparent" BorderWidth="0" CornerRadius="10"
+                                <Button Grid.ColumnSpan="3" BackgroundColor="Transparent" BorderWidth="0" CornerRadius="10"
+                                        IsEnabled="{Binding IsEnabled}"
                                         Clicked="OnOptionClicked" CommandParameter="{Binding .}" AutomationId="{Binding Id}"
                                         SemanticProperties.Description="{Binding AccessibilityDescription}" />
                             </Grid>

@@ -44,7 +44,7 @@
         </VerticalStackLayout>
 
         <CollectionView x:Name="TripsCollection" ItemsSource="{Binding TripGroups}" SelectionMode="None"
-                        IsGrouped="True" IsVisible="{Binding ShowTrips}"
+                        IsGrouped="True" IsVisible="{Binding HasTrips}"
                         VerticalScrollBarVisibility="Default" ItemSizingStrategy="MeasureAllItems">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout x:Name="TripItemsLayout" Orientation="Vertical" Span="1" />
@@ -83,23 +83,6 @@
                     </Grid>
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
-            <CollectionView.EmptyView>
-                <VerticalStackLayout Padding="32" Spacing="14" VerticalOptions="Center"
-                                     HorizontalOptions="Center">
-                    <Border WidthRequest="76" HeightRequest="76" StrokeThickness="0"
-                            StrokeShape="RoundRectangle 26" BackgroundColor="{DynamicResource PackoAccentSoft}"
-                            HorizontalOptions="Center">
-                        <Label Text="✈" FontSize="32" Rotation="-12" HorizontalTextAlignment="Center"
-                               VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccent}" />
-                    </Border>
-                    <Label Text="{loc:Translate NextAdventureWaiting}" FontSize="20" FontAttributes="Bold"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{DynamicResource PackoPrimaryText}" />
-                    <Label Text="{loc:Translate CreateTripToPack}"
-                           FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
-                           TextColor="{DynamicResource PackoSecondaryText}" />
-                </VerticalStackLayout>
-            </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="TripViewModel">
@@ -202,10 +185,29 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
+        <ScrollView x:Name="EmptyTripScroll" IsVisible="{Binding ShowEmptyState}" AutomationId="TripsEmptyState">
+            <Grid MinimumHeightRequest="{Binding Height, Source={x:Reference EmptyTripScroll}, x:DataType=ScrollView}">
+                <VerticalStackLayout Padding="32" Spacing="14" VerticalOptions="Center"
+                                     HorizontalOptions="Center" MaximumWidthRequest="440">
+                    <Border WidthRequest="76" HeightRequest="76" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 26" BackgroundColor="{DynamicResource PackoAccentSoft}"
+                            HorizontalOptions="Center">
+                        <Label Text="✈" FontSize="32" Rotation="-12" HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccent}" />
+                    </Border>
+                    <Label Text="{loc:Translate NextAdventureWaiting}" FontSize="20" FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" TextColor="{DynamicResource PackoPrimaryText}" />
+                    <Label Text="{loc:Translate CreateTripToPack}" FontSize="14" HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" TextColor="{DynamicResource PackoSecondaryText}" />
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+
         <Border x:Name="PlanTripFooter" Grid.Row="1" Padding="20,10,20,16" StrokeThickness="0"
                 BackgroundColor="{DynamicResource PackoPageBackground}">
             <Button Text="{loc:Translate PlanTrip}" Command="{Binding AddTripCommand}"
-                    ImageSource="{StaticResource TripPlanIcon}" Style="{StaticResource TripPlanButtonStyle}" />
+                    AutomationId="PlanFirstTripButton" ImageSource="{StaticResource TripPlanIcon}"
+                    Style="{StaticResource TripPlanButtonStyle}" />
         </Border>
     </Grid>
 </local:BasePage>

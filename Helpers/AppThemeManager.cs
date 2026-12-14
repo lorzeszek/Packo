@@ -8,6 +8,15 @@ public static class AppThemeManager
     private static Application? _application;
 
     public static event EventHandler? AppearanceChanged;
+    public static bool CustomizationAllowed { get; private set; }
+    public static string CurrentColorTheme => CustomizationAllowed ? GetSavedColorTheme() : AppColorThemes.All[0].Id;
+
+    public static void SetCustomizationAllowed(bool allowed)
+    {
+        if (CustomizationAllowed == allowed) return;
+        CustomizationAllowed = allowed;
+        ApplyColorTheme();
+    }
 
     public static bool IsDarkMode => Application.Current?.RequestedTheme == AppTheme.Dark;
 
@@ -17,6 +26,7 @@ public static class AppThemeManager
     public static void SetColorTheme(string id)
     {
         var theme = AppColorThemes.Find(id);
+        if (!CustomizationAllowed && theme != AppColorThemes.All[0]) return;
         Preferences.Set(ColorThemePreferenceKey, theme.Id);
         ApplyColorTheme();
     }
@@ -64,7 +74,7 @@ public static class AppThemeManager
         if (Application.Current is not { } app)
             return;
 
-        var theme = AppColorThemes.Find(GetSavedColorTheme());
+        var theme = AppColorThemes.Find(CurrentColorTheme);
         var palette = IsDarkMode ? theme.Dark : theme.Light;
         foreach (var (key, color) in palette.ToResources())
             app.Resources[key] = color;

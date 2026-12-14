@@ -75,10 +75,12 @@ public partial class SettingsViewModel : BaseViewModel
         Premium = premium;
         SelectedTheme = ThemeOptions.FirstOrDefault(option => option.Id == AppThemeManager.GetSavedTheme()) ?? ThemeOptions[0];
         AppThemeManager.ApplySavedTheme();
-        SelectedColorTheme = ColorThemeOptions.First(option => option.Id == AppThemeManager.GetSavedColorTheme());
+        SelectedColorTheme = ColorThemeOptions.First(option => option.Id == AppThemeManager.CurrentColorTheme);
         SelectedColorTheme.IsSelected = true;
         SelectedLanguage = LanguageOptions.FirstOrDefault(option => option.Id == LocalizationResourceManager.Instance.CurrentLanguage) ?? LanguageOptions[0];
-        SelectedFont = FontOptions.First(option => option.Id == AppFontManager.GetSavedFont().Id);
+        _refreshingAppearanceAccess = true;
+        SelectedFont = FontOptions.First(option => option.Id == AppFontManager.CurrentFont.Id);
+        RefreshAppearanceAccess();
         LocalizationResourceManager.Instance.PropertyChanged += OnLanguageChanged;
     }
 
@@ -167,7 +169,35 @@ public partial class SettingsViewModel : BaseViewModel
     partial void OnSelectedFontChanged(SettingsOption? value)
     {
         if (value is not null)
+        {
+            if (!Premium.IsPremium && value != FontOptions[0])
+            {
+                SelectedFont = FontOptions[0];
+                return;
+            }
+            if (_refreshingAppearanceAccess) return;
             AppFontManager.SetFont(value.Id);
+        }
+    }
+
+    private bool _refreshingAppearanceAccess;
+
+    public void RefreshAppearanceAccess()
+    {
+        _refreshingAppearanceAccess = true;
+        try
+        {
+            AppFontManager.SetCustomizationAllowed(Premium.IsPremium);
+            AppThemeManager.SetCustomizationAllowed(Premium.IsPremium);
+            foreach (var option in FontOptions)
+                option.IsEnabled = Premium.IsPremium || option == FontOptions[0];
+            foreach (var option in ColorThemeOptions)
+                option.IsEnabled = Premium.IsPremium || option == ColorThemeOptions[0];
+            SelectedFont = FontOptions.First(option => option.Id == AppFontManager.CurrentFont.Id);
+            SelectedColorTheme = ColorThemeOptions.First(option => option.Id == AppThemeManager.CurrentColorTheme);
+            foreach (var option in ColorThemeOptions) option.IsSelected = option == SelectedColorTheme;
+        }
+        finally { _refreshingAppearanceAccess = false; }
     }
 
     partial void OnIsThemeExpandedChanged(bool value)
@@ -204,7 +234,7 @@ public partial class SettingsViewModel : BaseViewModel
     [RelayCommand]
     private void SelectColorTheme(ColorThemeOption? option)
     {
-        if (option is null)
+        if (option is null || !option.IsEnabled || (!Premium.IsPremium && option != ColorThemeOptions[0]))
             return;
 
         AppThemeManager.SetColorTheme(option.Id);

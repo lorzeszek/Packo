@@ -9,12 +9,14 @@ using Packo.Services.Interfaces;
 using Packo.Views;
 using SQLite;
 using System.ComponentModel;
+using Packo.ViewModels;
 
 namespace Packo
 {
     public partial class App : Application
     {
         private readonly ISessionService _sessionService;
+        private readonly PremiumViewModel _premium;
         private readonly SQLiteAsyncConnection _db;
         private readonly ILocalUserService _localUserService;
         private readonly ITripListPreloadService _tripListPreloadService;
@@ -41,13 +43,21 @@ namespace Packo
             IPackingItemRepository packingItems,
             TripInvitationService invitations,
             TripReminderService reminders,
-            ReminderNavigationService reminderNavigation)
+            ReminderNavigationService reminderNavigation,
+            PremiumViewModel premium)
         {
             InitializeComponent();
             AppFontManager.ApplySavedFont();
             LocalizationResourceManager.Instance.ApplySavedLanguage();
             AppThemeManager.ApplySavedTheme();
             _sessionService = sessionService;
+            _premium = premium;
+            _premium.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(PremiumViewModel.IsPremium)) return;
+                AppFontManager.SetCustomizationAllowed(_premium.IsPremium);
+                AppThemeManager.SetCustomizationAllowed(_premium.IsPremium);
+            };
             _db = db;
             _localUserService = localUserService;
             _tripListPreloadService = tripListPreloadService;
@@ -65,10 +75,11 @@ namespace Packo
                 if (_startupRunning && Windows.FirstOrDefault()?.Page is StartupPage startupPage)
                     startupPage.ShowLoading("OpeningTripInvite");
             };
-            WeakReferenceMessenger.Default.Register<App, LoginCompletedMessage>(this, (app, _) =>
+            WeakReferenceMessenger.Default.Register<App, LoginCompletedMessage>(this, (app, message) =>
                 MainThread.BeginInvokeOnMainThread(async () =>
                 {
                     await app.ResumePendingChangesAsync();
+                    _ = app.RefreshPremiumAppearanceAsync();
                     await app._invitations.ProcessPendingAsync();
                     await app._reminders.RefreshSafeAsync();
                 }));
@@ -80,6 +91,7 @@ namespace Packo
                 if (_startupInitialized && args.NetworkAccess == NetworkAccess.Internet)
                     MainThread.BeginInvokeOnMainThread(async () =>
                     {
+                        _ = RefreshPremiumAppearanceAsync();
                         await _invitations.ProcessPendingAsync();
                         await _reminders.RefreshSafeAsync();
                         _ = _placeNamesPreloadService.PrefetchAsync();
@@ -114,6 +126,7 @@ namespace Packo
                 await UpdateLoadingModalAsync(isBusy);
                 if (!isBusy)
                 {
+                    if (_startupInitialized) _ = RefreshPremiumAppearanceAsync();
                     await _invitations.ProcessPendingAsync();
                     await _reminderNavigation.ProcessPendingAsync();
                     if (_startupInitialized) _ = _placeNamesPreloadService.PrefetchAsync();
@@ -123,6 +136,12 @@ namespace Packo
         }
 
         private readonly SemaphoreSlim _loadingModalLock = new(1, 1);
+
+        private Task RefreshPremiumAppearanceAsync()
+        {
+            _premium.SetOnline(Connectivity.Current.NetworkAccess == NetworkAccess.Internet);
+            return _premium.RefreshAsync();
+        }
 
         private async Task UpdateLoadingModalAsync(bool show)
         {
@@ -225,6 +244,7 @@ namespace Packo
                     return;
 
                 var recovered = await _sessionService.TryRecoverSessionAsync();
+                _ = RefreshPremiumAppearanceAsync();
                 _ = _placeNamesPreloadService.PrefetchAsync();
                 _ = _reminders.RefreshSafeAsync();
                 WeakReferenceMessenger.Default.Send(new PackingSyncMessage(0));
@@ -268,6 +288,8 @@ namespace Packo
                 {
                     await _sessionService.TryRecoverSessionAsync(forceRefresh: true);
                 }
+
+                _ = RefreshPremiumAppearanceAsync();
 
                 if (!_invitations.HasPendingInvite)
                 {
