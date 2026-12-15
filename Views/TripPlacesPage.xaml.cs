@@ -70,6 +70,23 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
             if (e.NetworkAccess == NetworkAccess.Internet) await _viewModel.RestoreSavedNamesAsync();
         });
 
+    // Toolkit popups temporarily hide the page. Keep the current trip, sort and search results.
+    private async Task<bool> EnsureOnlineAsync()
+    {
+        _showingMessage = true;
+        try { return await NoInternetPopup.EnsureOnlineAsync(); }
+        finally { _showingMessage = false; }
+    }
+
+    private async void OnFindClicked(object? sender, EventArgs e)
+    {
+        if (!_viewModel.CanRequestSearch || !await EnsureOnlineAsync()) return;
+        if (_viewModel.IsOffline) _viewModel.SetOnline(true);
+        if (_viewModel.FindCommand.CanExecute(null)) await _viewModel.FindCommand.ExecuteAsync(null);
+    }
+
+    private void OnViewSavedRequested(object? sender, EventArgs e) => _viewModel.ShowSaved = true;
+
     private async void OnAddManualClicked(object? sender, EventArgs e)
     {
         if (!_viewModel.CanEdit || _adding) return;
@@ -144,14 +161,14 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
             return;
         }
         if (_opening) return;
-        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet) { await ShowMessageAsync("PlacesLinksOnline"); return; }
         _opening = true;
         try
         {
+            if (!await EnsureOnlineAsync()) return;
             using var request = new CancellationTokenSource(TimeSpan.FromSeconds(25));
             var uri = await _places.GetWebsiteAsync(card.Place.Id, request.Token);
             if (uri is null) await ShowMessageAsync("PlacesNoWebsite");
-            else if (!await Launcher.Default.OpenAsync(uri)) await ShowMessageAsync("PlacesLinkFailed");
+            else await OpenUriAsync(uri);
         }
         catch (PlacesApiException ex) when (ex.IsLimitReached) { }
         catch (Exception ex) { await ShowMessageAsync(ex is PlacesApiException api ? api.ResourceKey : "PlacesLinkFailed"); }
@@ -254,7 +271,7 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
     private async void OnAttributionTapped(object? sender, TappedEventArgs e)
     {
         if ((sender as BindableObject)?.BindingContext is PlaceAttribution attribution && TripPlace.WebUri(attribution.Url) is { } uri)
-            try { await Launcher.Default.OpenAsync(uri); } catch { await ShowMessageAsync("PlacesLinkFailed"); }
+            await OpenUriAsync(uri);
     }
 
     private async Task OpenAsync(object? sender, Func<TripPlace, Uri?> selectUri)
@@ -268,11 +285,7 @@ public partial class TripPlacesPage : ContentPage, IQueryAttributable
 
     private async Task OpenUriAsync(Uri uri)
     {
-        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
-        {
-            await ShowMessageAsync("PlacesLinksOnline");
-            return;
-        }
+        if (!await EnsureOnlineAsync()) return;
         try
         {
             // Known web links can be launched directly. Android package visibility can

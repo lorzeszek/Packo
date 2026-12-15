@@ -46,9 +46,10 @@ namespace Packo.ViewModels
 
         private async Task LoginWithGoogle()
         {
-            if (Session.GlobalIsBusy)
+            if (!await NoInternetPopup.EnsureOnlineAsync() || Session.GlobalIsBusy || Session.IsAuthenticated)
                 return;
 
+            var receivedCredential = false;
             try
             {
                 SetBusy(true, LoginWithGoogleCommand);
@@ -56,10 +57,11 @@ namespace Packo.ViewModels
                 var token = await _googleAuthService.SignInWithGoogleAsync();
                 if (string.IsNullOrWhiteSpace(token))
                     return;
+                receivedCredential = true;
 
                 var authSession = await _supabase.Client.Auth.SignInWithIdToken(Supabase.Gotrue.Constants.Provider.Google, token);
-                if (authSession is null)
-                    return;
+                if (authSession?.User is null)
+                    throw new InvalidOperationException("No sign-in session was returned.");
 
                 await Session.SetAuthenticatedUserAsync(authSession.User, attachGuestDrafts: true);
 
@@ -77,7 +79,13 @@ namespace Packo.ViewModels
             }
             catch (Exception ex)
             {
-                // obsługa błędu
+                System.Diagnostics.Debug.WriteLine($"Google login: {ex.GetType().Name}");
+                // Closing the native credential picker is not a failed server sign-in.
+                if (receivedCredential && !Session.IsAuthenticated)
+                {
+                    var strings = LocalizationResourceManager.Instance;
+                    await ConfirmPopup.ShowMessageAsync(strings["Login"], strings["SignInFailed"]);
+                }
             }
             finally
             {

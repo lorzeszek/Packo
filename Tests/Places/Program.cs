@@ -45,10 +45,21 @@ try
     await vm.FindCommand.ExecuteAsync(null);
     Check(!vm.FindCommand.CanExecute(null) && finder.Requests == 0 && vm.IsOffline,
         "Offline search is disabled and cannot send a request even if executed directly");
+    Check(vm.ShowOfflineSearch && !vm.ShowSearchControls && vm.CanEdit,
+        "Offline search shows a retry view and leaves local editing available");
+    vm.ShowSaved = true;
+    Check(!vm.ShowOfflineSearch && vm.CanEdit, "Saved places remain accessible from the offline view");
+    vm.ShowSaved = false;
     vm.SetOnline(true);
+    Check(vm.ShowSearchControls && !vm.ShowOfflineSearch && finder.Requests == 0,
+        "Reconnection restores the search controls without spending a search");
     await vm.FindCommand.ExecuteAsync(null);
     Check(finder.Requests == 1 && vm.Items.Count == 1, "An explicit online request loads suggestions");
     var firstSuggestion = vm.Items[0];
+    vm.SetOnline(false);
+    Check(!vm.ShowOfflineSearch && vm.CanRequestSearch && !vm.CanFind && vm.Items.Count == 1,
+        "Cached suggestions stay visible offline and a tap can explain why search is unavailable");
+    vm.SetOnline(true);
     await vm.SaveCommand.ExecuteAsync(firstSuggestion);
     await vm.SaveCommand.ExecuteAsync(firstSuggestion);
     Check((await repository.LoadAsync(trip)).Saved.Count == 1, "Repeated saves cannot duplicate a place");
@@ -82,11 +93,12 @@ try
     var cancelled = new TripPlacesViewModel(repository, suspended, session, new TripPlacesSessionCache(session));
     await cancelled.LoadAsync(trip);
     cancelled.SetOnline(true);
+    cancelled.ShowSaved = false;
     var running = cancelled.FindCommand.ExecuteAsync(null);
     await suspended.Started.Task;
     cancelled.SetOnline(false);
     await running;
-    Check(!cancelled.IsWorking && (await repository.LoadAsync(trip)).ContextKey != PlaceSuggestionService.ContextKey(trip, "pl"),
+    Check(!cancelled.IsWorking && cancelled.ShowOfflineSearch && (await repository.LoadAsync(trip)).ContextKey != PlaceSuggestionService.ContextKey(trip, "pl"),
         "Losing the connection cancels generation without replacing the saved state");
     cancelled.Activate();
     cancelled.SetOnline(true);

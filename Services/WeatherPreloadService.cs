@@ -13,6 +13,8 @@ namespace Packo.Services
         private readonly WeatherService _weatherService;
         private readonly SemaphoreSlim _gate = new(1, 1);
         private Task<WeatherLoadResult>? _cachedRequest;
+        private WeatherLoadResult? _lastForecast;
+        private long _forecastVersion;
         private long _dataVersion;
         private long _cachedVersion;
 
@@ -54,6 +56,12 @@ namespace Packo.Services
                 try
                 {
                     var version = Volatile.Read(ref _dataVersion);
+                    // A forced retry must not evict the last usable forecast while offline.
+                    // Trip and account changes invalidate this snapshot as well as the request.
+                    if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+                        return _forecastVersion == version && _lastForecast is not null
+                            ? _lastForecast with { IsOffline = true }
+                            : new WeatherLoadResult([], [], IsOffline: true);
                     if (forceRefresh || _cachedRequest is null || _cachedVersion != version
                         || (_cachedRequest.IsCompletedSuccessfully
                             && (_cachedRequest.Result.HasFailures || _cachedRequest.Result.Forecasts.Count == 0)))
@@ -73,7 +81,15 @@ namespace Packo.Services
                     try
                     {
                         if (ReferenceEquals(_cachedRequest, request) && requestVersion == Volatile.Read(ref _dataVersion))
-                            return result;
+                        {
+                            if (result.Forecasts.Count > 0 || !result.HasFailures)
+                            {
+                                _lastForecast = result.Forecasts.Count > 0 ? result : null;
+                                _forecastVersion = requestVersion;
+                            }
+                            if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
+                                return result;
+                        }
                     }
                     finally { _gate.Release(); }
 

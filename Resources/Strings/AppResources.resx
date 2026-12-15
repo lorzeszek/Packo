@@ -141,6 +141,16 @@
   <data name="StartupLoadingTrips" xml:space="preserve"><value>Loading your trips…</value></data>
   <data name="StartupLoadError" xml:space="preserve"><value>We couldn't load your trips. Check your connection and try again.</value></data>
   <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="NoInternetTitle" xml:space="preserve"><value>You're offline</value></data>
+  <data name="NoInternetHint" xml:space="preserve"><value>Check your Wi-Fi or mobile data and try again.</value></data>
+  <data name="StillOffline" xml:space="preserve"><value>Still offline. Check your connection.</value></data>
+  <data name="BackOnline" xml:space="preserve"><value>You're back online</value></data>
+  <data name="BackOnlineHint" xml:space="preserve"><value>Tap Try again to continue.</value></data>
+  <data name="GoBack" xml:space="preserve"><value>Go back</value></data>
+  <data name="OpenSavedPlaces" xml:space="preserve"><value>View saved places</value></data>
+  <data name="WeatherCached" xml:space="preserve"><value>Offline · Showing the last available forecast</value></data>
+  <data name="SignInFailed" xml:space="preserve"><value>We couldn't sign you in. Please try again.</value></data>
+  <data name="PackingSuggestionsFailed" xml:space="preserve"><value>We couldn't generate packing suggestions. Please try again.</value></data>
   <data name="WeatherLoading" xml:space="preserve"><value>Loading forecasts for your trips…</value></data>
   <data name="WeatherLoadError" xml:space="preserve"><value>We couldn't load the forecasts. Check your connection and try again.</value></data>
   <data name="WeatherDestinationsUnavailable" xml:space="preserve"><value>Forecast unavailable for: {0}. Check the destination name or try again.</value></data>

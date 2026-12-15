@@ -107,6 +107,24 @@ await vm.OnAppearingAsync();
 Check(vm.HasForecasts && !vm.ShowEmptyState && !vm.HasLoadError,
     "The weather view loads forecasts for local users without a cloud login");
 
+var onlineRequests = http.Requests.Count;
+Connectivity.Current.NetworkAccess = NetworkAccess.None;
+await vm.OnConnectionChangedAsync();
+Check(vm.ShowCachedForecast && vm.HasForecasts && !vm.ShowOffline && http.Requests.Count == onlineRequests,
+    "Offline weather keeps a current cached forecast without making HTTP calls");
+preload.Invalidate();
+await vm.OnAppearingAsync();
+Check(vm.ShowOffline && !vm.ShowCachedForecast && !vm.HasForecasts && !vm.ShowEmptyState && !vm.HasLoadError,
+    "An invalidated trip or account cache cannot be displayed offline");
+Connectivity.Current.NetworkAccess = NetworkAccess.Local;
+await vm.RetryLoadCommand.ExecuteAsync(null);
+Check(vm.ShowOffline && !vm.IsLoading && http.Requests.Count == onlineRequests,
+    "Retry on a local network without internet does not request forecasts");
+Connectivity.Current.NetworkAccess = NetworkAccess.Internet;
+await vm.OnConnectionChangedAsync();
+Check(!vm.ShowOffline && vm.HasForecasts && !vm.ShowCachedForecast && http.Requests.Count == onlineRequests + 2,
+    "Reconnecting fetches the forecast once and removes the offline state");
+
 var cloudTrips = new Trips();
 var emptyCache = new WeatherPreloadService(cloudTrips, new WeatherService(new HttpClient(new WeatherHandler())));
 await emptyCache.PrefetchAsync();
@@ -117,7 +135,7 @@ Check((await emptyCache.GetWeatherAsync()).Forecasts.Count == 1,
 trips.Source = () => throw new HttpRequestException("Simulated trips API failure");
 preload.Invalidate();
 await vm.OnAppearingAsync();
-Check(vm.HasLoadError && !vm.ShowEmptyState && !vm.IsLoading,
+Check(vm.HasLoadError && !vm.ShowEmptyState && !vm.IsLoading && !vm.ShowOffline && !vm.ShowCachedForecast,
     "A failed request shows an error and exits loading instead of displaying no trips");
 trips.Source = () => Task.FromResult<IReadOnlyList<string>>(["Warszawa"]);
 await vm.RetryLoadCommand.ExecuteAsync(null);
@@ -139,6 +157,22 @@ blocked.SetResult([]);
 await loading;
 Check(!vm.IsLoading && vm.ShowEmptyState && !vm.HasLoadError,
     "No trips is shown only after a successful request actually returns no destinations");
+
+Connectivity.Current.NetworkAccess = NetworkAccess.None;
+await vm.OnConnectionChangedAsync();
+Check(vm.ShowOffline && !vm.ShowCachedForecast && !vm.HasForecasts,
+    "An empty destination list cannot resurrect an old forecast after disconnecting");
+Connectivity.Current.NetworkAccess = NetworkAccess.Internet;
+blocked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+trips.Source = () => blocked.Task;
+var reconnecting = vm.OnConnectionChangedAsync();
+Connectivity.Current.NetworkAccess = NetworkAccess.None;
+await vm.OnConnectionChangedAsync();
+blocked.SetResult([]);
+await reconnecting;
+Check(vm.ShowOffline && !vm.IsLoading && !vm.HasLoadError && !vm.ShowEmptyState,
+    "Disconnecting again during a refresh leaves the weather view offline");
+Connectivity.Current.NetworkAccess = NetworkAccess.Internet;
 
 http.Stall = true;
 var timed = new WeatherPreloadService(new Trips

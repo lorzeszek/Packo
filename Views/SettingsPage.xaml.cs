@@ -115,6 +115,7 @@ public partial class SettingsPage : BasePage
         _openingGooglePlay = true;
         try
         {
+            if (!await NoInternetPopup.EnsureOnlineAsync()) return;
 #if ANDROID
             // Open the store home until TravelSet has a published Google Play listing.
             var context = Android.App.Application.Context;

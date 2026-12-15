@@ -74,7 +74,7 @@ internal static class PremiumChecks
         service.Fail = false;
         var beforeOffline = service.Requests;
         view.SetOnline(false); await view.RefreshAsync();
-        check(service.Requests == beforeOffline && view.IsPremium && !view.ShowOffer && view.HasMessage,
+        check(view.CanRequestRefresh && !view.CanRefresh && service.Requests == beforeOffline && view.IsPremium && !view.ShowOffer && view.HasMessage,
             "Checking access offline preserves the last verified display without a server request or a purchase flash");
         view.SetOnline(true);
         service.Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);

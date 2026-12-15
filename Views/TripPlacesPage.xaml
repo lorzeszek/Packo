@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:loc="clr-namespace:Packo.Extensions"
              xmlns:vm="clr-namespace:Packo.ViewModels"
+             xmlns:views="clr-namespace:Packo.Views"
              xmlns:converters="clr-namespace:Packo.Converters"
              x:Class="Packo.Views.TripPlacesPage" x:Name="PlacesPage"
              x:DataType="vm:TripPlacesViewModel" Title="{loc:Translate PlacesTitle}"
@@ -80,10 +81,10 @@
                     </Button.Triggers>
                 </Button>
             </Grid>
-            <VerticalStackLayout IsVisible="{Binding ShowSuggestions}" Spacing="8">
+            <VerticalStackLayout IsVisible="{Binding ShowSearchControls}" Spacing="8">
                 <Label Text="{loc:Translate PlacesSignInRequired}" IsVisible="{Binding NeedsSignIn}" FontSize="13" LineBreakMode="WordWrap"
                        TextColor="{DynamicResource PackoSecondaryText}" />
-                <Button Text="{loc:Translate PlacesFind}" Command="{Binding FindCommand}" AutomationId="FindPlacesButton"
+                <Button Text="{loc:Translate PlacesFind}" Clicked="OnFindClicked" IsEnabled="{Binding CanRequestSearch}" AutomationId="FindPlacesButton"
                         ImageSource="{StaticResource PlaceFindIcon}" ContentLayout="Left,8"
                         HeightRequest="48" CornerRadius="14" FontAttributes="Bold"
                         BackgroundColor="{DynamicResource PackoAccent}" TextColor="White" />
@@ -121,8 +122,18 @@
                     Clicked="OnPremiumClicked" AutomationId="PlacesGetPremiumButton"
                     Style="{StaticResource PlaceActionButton}" HorizontalOptions="Start" />
         </VerticalStackLayout>
+    <ScrollView Grid.Row="1" IsVisible="{Binding ShowOfflineSearch}">
+        <views:NoInternetView IsVisible="{Binding ShowOfflineSearch}" Padding="24,8" VerticalOptions="Center"
+                              Hint="{loc:Translate PlacesOffline}" BackText="{loc:Translate OpenSavedPlaces}"
+                              RetryRequested="OnFindClicked" BackRequested="OnViewSavedRequested" />
+    </ScrollView>
     <CollectionView x:Name="PlaceList" Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None" Margin="22,0,22,0"
                     Scrolled="OnPlaceListScrolled" SizeChanged="OnPlaceListSizeChanged">
+            <CollectionView.Triggers>
+                <DataTrigger TargetType="CollectionView" Binding="{Binding ShowOfflineSearch}" Value="True">
+                    <Setter Property="IsVisible" Value="False" />
+                </DataTrigger>
+            </CollectionView.Triggers>
             <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="12" /></CollectionView.ItemsLayout>
             <CollectionView.EmptyView>
                 <ContentView HorizontalOptions="Fill" VerticalOptions="Fill">

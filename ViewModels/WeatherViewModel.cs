@@ -17,6 +17,8 @@ namespace Packo.ViewModels
         private readonly IWeatherPreloadService _weatherPreloadService;
         private bool _isLoading;
         private bool _hasLoaded;
+        private bool _offline;
+        private bool _connectionChanged;
         private string _loadErrorMessage = string.Empty;
 
         public bool IsLoading
@@ -25,7 +27,11 @@ namespace Packo.ViewModels
             private set
             {
                 if (SetProperty(ref _isLoading, value))
+                {
                     OnPropertyChanged(nameof(ShowEmptyState));
+                    OnPropertyChanged(nameof(ShowOffline));
+                    OnPropertyChanged(nameof(ShowCachedForecast));
+                }
             }
         }
 
@@ -44,7 +50,9 @@ namespace Packo.ViewModels
 
         public bool HasLoadError => !string.IsNullOrEmpty(LoadErrorMessage);
         public bool HasForecasts => Destinations.Count > 0;
-        public bool ShowEmptyState => _hasLoaded && !IsLoading && !HasLoadError && !HasForecasts;
+        public bool ShowEmptyState => _hasLoaded && !_offline && !IsLoading && !HasLoadError && !HasForecasts;
+        public bool ShowOffline => _offline && !IsLoading && !HasForecasts;
+        public bool ShowCachedForecast => _offline && !IsLoading && HasForecasts;
         public IAsyncRelayCommand RetryLoadCommand { get; }
 
         public WeatherViewModel(ILocalUserService localUserService, ISupabaseService supabase, ISessionService sessionService, IPackingItemRepository packingItemRepository, ITripRepository tripRepository, IGoogleAuthService googleAuthService, IWeatherPreloadService weatherPreloadService) : base(localUserService, supabase, sessionService, packingItemRepository, tripRepository, googleAuthService)
@@ -55,6 +63,8 @@ namespace Packo.ViewModels
             {
                 OnPropertyChanged(nameof(HasForecasts));
                 OnPropertyChanged(nameof(ShowEmptyState));
+                OnPropertyChanged(nameof(ShowOffline));
+                OnPropertyChanged(nameof(ShowCachedForecast));
             };
 
             WeakReferenceMessenger.Default.Register<LogoutCompletedMessage>(this, (_, _) =>
@@ -62,6 +72,7 @@ namespace Packo.ViewModels
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
                     _hasLoaded = false;
+                    _offline = false;
                     LoadErrorMessage = string.Empty;
                     Destinations.Clear();
                     OnPropertyChanged(nameof(ShowEmptyState));
@@ -69,7 +80,14 @@ namespace Packo.ViewModels
             });
         }
 
-        public Task OnAppearingAsync() => LoadWeatherAsync();
+        public Task OnAppearingAsync() => LoadWeatherAsync(forceRefresh: _offline);
+
+        public Task OnConnectionChangedAsync()
+        {
+            if (!IsLoading) return LoadWeatherAsync(forceRefresh: true);
+            _connectionChanged = true;
+            return Task.CompletedTask;
+        }
 
         private async Task LoadWeatherAsync(bool forceRefresh = false)
         {
@@ -90,8 +108,9 @@ namespace Packo.ViewModels
                     if (userId != Session.UserId || localUserId != Session.LocalUserId)
                         return;
 
+                    _offline = weather.IsOffline;
                     Destinations.ReplaceRange(weather.Forecasts);
-                    if (weather.HasFailures)
+                    if (!_offline && weather.HasFailures)
                         LoadErrorMessage = string.Format(LocalizationResourceManager.Instance["WeatherDestinationsUnavailable"],
                             string.Join(", ", weather.UnavailableDestinations));
                     _hasLoaded = true;
@@ -101,11 +120,19 @@ namespace Packo.ViewModels
             {
                 System.Diagnostics.Debug.WriteLine($"Weather loading failed: {ex}");
                 if (userId == Session.UserId && localUserId == Session.LocalUserId)
-                    LoadErrorMessage = LocalizationResourceManager.Instance["WeatherLoadError"];
+                {
+                    _offline = Connectivity.Current.NetworkAccess != NetworkAccess.Internet;
+                    if (!_offline) LoadErrorMessage = LocalizationResourceManager.Instance["WeatherLoadError"];
+                }
             }
             finally
             {
                 IsLoading = false;
+            }
+            if (_connectionChanged)
+            {
+                _connectionChanged = false;
+                await LoadWeatherAsync(forceRefresh: true);
             }
         }
     }

@@ -49,6 +49,7 @@ public partial class TripPlaceDetailsPopup : Popup
     private async void OnMapClicked(object? sender, EventArgs e) => await OpenAsync(_place.MapUri);
     private static async Task OpenAsync(Uri uri)
     {
+        if (!await NoInternetPopup.EnsureOnlineAsync()) return;
         try { await Launcher.Default.OpenAsync(uri); } catch { }
     }
 

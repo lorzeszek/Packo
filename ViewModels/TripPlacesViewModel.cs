@@ -113,6 +113,9 @@ public sealed class TripPlacesViewModel : ObservableObject
     public bool CanEdit => _loaded && !_working && IsCurrentAccount;
     public bool NeedsSignIn => _suggestions.RequiresSignIn && !_session.IsAuthenticated;
     public bool CanFind => CanEdit && _online && !NeedsSignIn;
+    public bool ShowOfflineSearch => _loaded && ShowSuggestions && !_online && Items.Count == 0;
+    public bool ShowSearchControls => ShowSuggestions && !ShowOfflineSearch;
+    public bool CanRequestSearch => CanEdit && (!_online || !NeedsSignIn);
     public bool ShowSuggestions => !_showSaved;
     public bool ShowSaved
     {
@@ -551,6 +554,7 @@ public sealed class TripPlacesViewModel : ObservableObject
     private void RefreshCommands()
     {
         OnPropertyChanged(nameof(IsWorking)); OnPropertyChanged(nameof(CanEdit)); OnPropertyChanged(nameof(CanFind));
+        OnPropertyChanged(nameof(CanRequestSearch));
         OnPropertyChanged(nameof(CanClearSaved));
         NotifySavedNames();
         FindCommand.NotifyCanExecuteChanged(); SaveCommand.NotifyCanExecuteChanged();
@@ -573,6 +577,7 @@ public sealed class TripPlacesViewModel : ObservableObject
             : CurrentSuggestions.Select(x => new TripPlaceCardViewModel(Hydrate(x), false, false)));
         foreach (var card in Items) card.Thumbnail = _thumbnails.Get(card.Place.Thumbnail);
         foreach (var name in new[] { nameof(Destination), nameof(IsOffline), nameof(ShowSaved), nameof(ShowSuggestions),
+            nameof(ShowOfflineSearch), nameof(ShowSearchControls),
             nameof(SavedTabLabel), nameof(SuggestionsTabLabel), nameof(Sort), nameof(SortLabel), nameof(EmptyText), nameof(NeedsSignIn),
             nameof(SavedCount), nameof(HasSaved), nameof(HasGooglePlaces), nameof(ShowBuyPremium),
             nameof(ShowFreeSearchAllowance), nameof(FreeSearchAllowanceText) }) OnPropertyChanged(name);

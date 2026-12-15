@@ -91,12 +91,14 @@ public partial class SettingsViewModel : BaseViewModel
             return;
         var strings = LocalizationResourceManager.Instance;
         DeleteAccountError = null;
+        if (!await NoInternetPopup.EnsureOnlineAsync() || Session.UserId != account || Session.GlobalIsBusy)
+            return;
         if (!await ConfirmPopup.AskAsync(strings["DeleteAccountConfirmTitle"], strings["DeleteAccountConfirmMessage"],
             strings["DeleteAccount"], strings["Cancel"]))
             return;
-        if (Session.UserId != account || Session.GlobalIsBusy)
+        if (!await NoInternetPopup.EnsureOnlineAsync() || Session.UserId != account || Session.GlobalIsBusy)
             return;
-        if (!Session.IsAuthenticated || Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        if (!Session.IsAuthenticated)
         {
             DeleteAccountError = strings["DeleteAccountConnectionRequired"];
             return;

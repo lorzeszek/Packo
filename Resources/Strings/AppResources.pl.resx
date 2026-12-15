@@ -66,6 +66,16 @@
   <data name="StartupLoadingTrips" xml:space="preserve"><value>Ładujemy Twoje podróże…</value></data>
   <data name="StartupLoadError" xml:space="preserve"><value>Nie udało się wczytać podróży. Sprawdź połączenie i spróbuj ponownie.</value></data>
   <data name="Retry" xml:space="preserve"><value>Spróbuj ponownie</value></data>
+  <data name="NoInternetTitle" xml:space="preserve"><value>Brak internetu</value></data>
+  <data name="NoInternetHint" xml:space="preserve"><value>Sprawdź połączenie Wi-Fi lub transmisję danych i spróbuj ponownie.</value></data>
+  <data name="StillOffline" xml:space="preserve"><value>Nadal brak internetu. Sprawdź połączenie.</value></data>
+  <data name="BackOnline" xml:space="preserve"><value>Połączenie przywrócone</value></data>
+  <data name="BackOnlineHint" xml:space="preserve"><value>Wybierz „Spróbuj ponownie”, aby kontynuować.</value></data>
+  <data name="GoBack" xml:space="preserve"><value>Wróć</value></data>
+  <data name="OpenSavedPlaces" xml:space="preserve"><value>Zobacz zapisane miejsca</value></data>
+  <data name="WeatherCached" xml:space="preserve"><value>Offline · Ostatnia dostępna prognoza</value></data>
+  <data name="SignInFailed" xml:space="preserve"><value>Nie udało się zalogować. Spróbuj ponownie.</value></data>
+  <data name="PackingSuggestionsFailed" xml:space="preserve"><value>Nie udało się wygenerować listy pakowania. Spróbuj ponownie.</value></data>
   <data name="WeatherLoading" xml:space="preserve"><value>Ładujemy prognozy dla Twoich podróży…</value></data>
   <data name="WeatherLoadError" xml:space="preserve"><value>Nie udało się wczytać prognoz. Sprawdź połączenie i spróbuj ponownie.</value></data>
   <data name="WeatherDestinationsUnavailable" xml:space="preserve"><value>Prognoza niedostępna dla: {0}. Sprawdź nazwę miejsca lub spróbuj ponownie.</value></data>

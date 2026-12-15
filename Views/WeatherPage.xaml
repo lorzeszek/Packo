@@ -2,6 +2,7 @@
 <local:BasePage xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                 xmlns="http://schemas.microsoft.com/dotnet/maui/global"
                 xmlns:loc="clr-namespace:Packo.Extensions"
+                xmlns:views="clr-namespace:Packo.Views"
                 xmlns:viewmodels="clr-namespace:Packo.ViewModels"
                 xmlns:local="clr-namespace:Packo.Models.Pages"
                 xmlns:dto="clr-namespace:Packo.Models.DTO"
@@ -44,6 +45,15 @@
                     HorizontalOptions="Center" CornerRadius="18" Padding="24,12"
                     BackgroundColor="{DynamicResource PackoAccent}" TextColor="{StaticResource PackoWhite}" />
         </VerticalStackLayout>
+
+        <Label Grid.Row="1" Text="{loc:Translate WeatherCached}" IsVisible="{Binding ShowCachedForecast}"
+               Margin="22,0,22,10" FontSize="13" TextColor="{DynamicResource PackoSecondaryText}" />
+        <ScrollView Grid.Row="2" IsVisible="{Binding ShowOffline}">
+            <views:NoInternetView IsVisible="{Binding ShowOffline}" Padding="24,12"
+                                  VerticalOptions="Center" Hint="{loc:Translate NoInternetHint}"
+                                  BackText="{loc:Translate BackToTrips}" RetryRequested="OnRetryRequested"
+                                  BackRequested="OnBackRequested" />
+        </ScrollView>
 
         <CollectionView Grid.Row="2" ItemsSource="{Binding Destinations}" IsVisible="{Binding HasForecasts}"
                         SelectionMode="None" VerticalScrollBarVisibility="Never">

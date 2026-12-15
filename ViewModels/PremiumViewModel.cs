@@ -18,7 +18,7 @@ public sealed class PremiumViewModel : ObservableObject
     private string? _snapshotAccount;
     private bool _searchBalanceKnown;
     private bool _online, _working, _active;
-    private string _message = string.Empty;
+    private string? _messageKey;
     private bool _annualSelected = true;
     public const decimal MonthlyPrice = 14.99m;
     public const decimal AnnualPrice = 99.99m;
@@ -55,6 +55,7 @@ public sealed class PremiumViewModel : ObservableObject
     public ObservableRangeCollection<PremiumQuotaViewModel> Quotas { get; } = new();
     public bool IsWorking => _working;
     public bool CanRefresh => _online && _session.IsAuthenticated && !_session.GlobalIsBusy && !_working;
+    public bool CanRequestRefresh => !_working && !_session.GlobalIsBusy && (!_online || _session.IsAuthenticated);
     public bool HasAccess => _snapshot is not null && _snapshotAccount == _session.UserId;
     public int? FreeSearchesRemaining => _searchBalanceKnown && HasAccess && _session.IsAuthenticated && _snapshot?.Plan == "demo"
         ? _snapshot.Quotas.FirstOrDefault(quota => quota.Action == "search")?.Remaining : null;
@@ -75,8 +76,8 @@ public sealed class PremiumViewModel : ObservableObject
     public string SourceDescription => HasAccess && _snapshot?.Source == "manual" ? Strings["PremiumManualAccess"] : string.Empty;
     public string DailyDescription => HasAccess && _snapshot?.DailyResetAt is { } day
         ? string.Format(Strings["PremiumPilotDaily"], day.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : string.Empty;
-    public string Message => _message;
-    public bool HasMessage => !string.IsNullOrWhiteSpace(_message);
+    public string Message => _messageKey is null ? string.Empty : Strings[_messageKey];
+    public bool HasMessage => _messageKey is not null;
     public void SetOnline(bool online)
     {
         _online = online;
@@ -103,7 +104,7 @@ public sealed class PremiumViewModel : ObservableObject
             or nameof(ISessionService.GlobalIsBusy))) return;
         CancelRequest();
         if (_snapshotAccount != _session.UserId || !_session.IsAuthenticated) ClearAccess();
-        _message = string.Empty;
+        _messageKey = null;
         Notify();
     }
     private void ClearAccess()
@@ -149,7 +150,7 @@ public sealed class PremiumViewModel : ObservableObject
         if (_snapshotAccount != _session.UserId) ClearAccess();
         if (!CanRefresh)
         {
-            _message = Strings[!_session.IsAuthenticated ? "PremiumSignIn" : _session.GlobalIsBusy ? "PremiumPleaseWait" : "PremiumOnline"];
+            _messageKey = !_session.IsAuthenticated ? "PremiumSignIn" : _session.GlobalIsBusy ? "PremiumPleaseWait" : "PremiumOnline";
             Notify(); return;
         }
         using var request = new CancellationTokenSource(TimeSpan.FromSeconds(25));
@@ -157,7 +158,7 @@ public sealed class PremiumViewModel : ObservableObject
         var account = _session.UserId;
         // Keep the last verified display for this account while checking again.
         // Actual access is still verified by the server for each Places action.
-        _working = true; _message = string.Empty; Notify();
+        _working = true; _messageKey = null; Notify();
         try
         {
             var result = await _access.GetAsync(request.Token);
@@ -177,7 +178,7 @@ public sealed class PremiumViewModel : ObservableObject
             if (account == _session.UserId && ReferenceEquals(_request, request))
             {
                 if (ex is PlacesApiException { Code: "sign_in_required" }) ClearAccess();
-                _message = Strings[ex is PlacesApiException { Code: "sign_in_required" } ? "PremiumSignIn" : "PremiumUnavailable"];
+                _messageKey = ex is PlacesApiException { Code: "sign_in_required" } ? "PremiumSignIn" : "PremiumUnavailable";
             }
         }
         finally { if (ReferenceEquals(_request, request)) { _request = null; _working = false; Notify(); } }
@@ -197,7 +198,7 @@ public sealed class PremiumViewModel : ObservableObject
     }
     private void Notify()
     {
-        foreach (var name in new[] { nameof(IsWorking), nameof(CanRefresh), nameof(HasAccess), nameof(IsPremium), nameof(FreeSearchesRemaining), nameof(PlanLabel),
+        foreach (var name in new[] { nameof(IsWorking), nameof(CanRefresh), nameof(CanRequestRefresh), nameof(HasAccess), nameof(IsPremium), nameof(FreeSearchesRemaining), nameof(PlanLabel),
             nameof(SettingsButtonLabel), nameof(SettingsDescription),
             nameof(AccessDescription), nameof(RenewalDescription), nameof(SourceDescription), nameof(DailyDescription), nameof(Message), nameof(HasMessage) }) OnPropertyChanged(name);
         foreach (var name in new[] { nameof(MonthlySelected), nameof(AnnualSelected), nameof(ShowOffer), nameof(MonthlyPriceText),

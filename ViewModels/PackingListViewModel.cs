@@ -250,8 +250,9 @@ namespace Packo.ViewModels
             IsAddingItems = true;
             try
             {
+                if (!await NoInternetPopup.EnsureOnlineAsync()) return;
                 var confirmed = await ConfirmPopup.AskAsync(LocalizationResourceManager.Instance["SuggestedPackingTitle"]);
-                if (!confirmed)
+                if (!confirmed || !await NoInternetPopup.EnsureOnlineAsync())
                     return;
 
                 IsGeneratingPackingList = true;
@@ -295,8 +296,9 @@ namespace Packo.ViewModels
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                await ConfirmPopup.ShowMessageAsync(LocalizationResourceManager.Instance["Error"],
-                    LocalizationResourceManager.Instance["AddPackingItemsError"]);
+                var strings = LocalizationResourceManager.Instance;
+                await ConfirmPopup.ShowMessageAsync(strings["Error"],
+                    strings[IsGeneratingPackingList ? "PackingSuggestionsFailed" : "AddPackingItemsError"]);
             }
             finally
             {

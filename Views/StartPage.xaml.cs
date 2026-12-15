@@ -160,11 +160,13 @@ public partial class StartPage : ContentPage
                 [Strings["DisableInviteLinks"], .. members.Select(x => x.Label)]);
             if (action == Strings["DisableInviteLinks"])
             {
-                if (await ConfirmPopup.AskAsync(action, Strings["DisableInviteLinksPrompt"]))
+                if (await ConfirmPopup.AskAsync(action, Strings["DisableInviteLinksPrompt"])
+                    && await NoInternetPopup.EnsureOnlineAsync())
                     await _invitations.RevokeAsync(trip.TripModel.RemoteTripId, null);
             }
             else if (members.FirstOrDefault(x => x.Label == action) is { UserId: { } userId } member
-                && await ConfirmPopup.AskAsync(Strings["RemoveTripMember"], member.Label, Strings["RemoveTripMember"], Strings["Cancel"]))
+                && await ConfirmPopup.AskAsync(Strings["RemoveTripMember"], member.Label, Strings["RemoveTripMember"], Strings["Cancel"])
+                && await NoInternetPopup.EnsureOnlineAsync())
                 await _invitations.RevokeAsync(trip.TripModel.RemoteTripId, userId);
         });
         _refreshRequested = true;
@@ -178,7 +180,11 @@ public partial class StartPage : ContentPage
         _sharing = true;
         try
         {
-            if (!_viewModel.Session.IsAuthenticated || Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+            if (!await NoInternetPopup.EnsureOnlineAsync()) return;
+            var session = _viewModel.Session;
+            if (!session.IsAuthenticated && session.UserId is not null)
+                await session.TryRecoverSessionAsync();
+            if (!session.IsAuthenticated)
             {
                 await ConfirmPopup.ShowMessageAsync(Strings["ShareTrip"], Strings["SharingRequiresSignIn"]);
                 return;

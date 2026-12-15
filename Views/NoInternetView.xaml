@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:Packo.Extensions"
+             xmlns:views="clr-namespace:Packo.Views"
+             x:Class="Packo.Views.NoInternetView" x:Name="OfflineView">
+    <VerticalStackLayout MaximumWidthRequest="340" VerticalOptions="Center" Spacing="10"
+                         BindingContext="{x:Reference OfflineView}" x:DataType="views:NoInternetView">
+        <Grid x:Name="Artwork" HeightRequest="172" AutomationProperties.IsInAccessibleTree="False">
+            <Image x:Name="Illustration" Source="offline_backpack.png" Aspect="AspectFit" />
+            <Border x:Name="ConnectedIcon" IsVisible="False" WidthRequest="86" HeightRequest="86"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 43" BackgroundColor="{DynamicResource PackoAccentSoft}"
+                    HorizontalOptions="Center" VerticalOptions="Center">
+                <Label FontFamily="MaterialIcons" Text="&#xE5CA;" FontSize="48" HorizontalTextAlignment="Center"
+                       VerticalTextAlignment="Center" TextColor="{DynamicResource PackoAccentStrong}" />
+            </Border>
+        </Grid>
+        <Label x:Name="TitleLabel" Text="{loc:Translate NoInternetTitle}" FontSize="22" FontAttributes="Bold"
+               SemanticProperties.HeadingLevel="Level2" HorizontalTextAlignment="Center"
+               TextColor="{DynamicResource PackoPrimaryText}" />
+        <Grid MinimumHeightRequest="40">
+            <Label x:Name="HintLabel" Text="{Binding Hint}" FontSize="14" LineBreakMode="WordWrap"
+                   HorizontalTextAlignment="Center" TextColor="{DynamicResource PackoSecondaryText}" />
+            <Label x:Name="RetryFeedback" Text="{loc:Translate StillOffline}" IsVisible="False"
+                   FontSize="14" HorizontalTextAlignment="Center" TextColor="{DynamicResource PackoSecondaryText}" />
+            <Label x:Name="OnlineHint" Text="{loc:Translate BackOnlineHint}" IsVisible="False"
+                   FontSize="14" HorizontalTextAlignment="Center" TextColor="{DynamicResource PackoSecondaryText}" />
+        </Grid>
+        <Button Text="{loc:Translate Retry}" Clicked="OnRetryClicked" AutomationId="OfflineRetryButton"
+                Style="{StaticResource PackoActionButtonStyle}" Margin="0,10,0,0" />
+        <Button Text="{Binding BackText}" Clicked="OnBackClicked" AutomationId="OfflineBackButton"
+                Style="{StaticResource PackoSecondaryActionButtonStyle}" BackgroundColor="Transparent"
+                TextColor="{DynamicResource PackoAccentStrong}" />
+    </VerticalStackLayout>
+</ContentView>

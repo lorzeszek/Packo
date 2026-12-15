@@ -152,7 +152,8 @@ public sealed class TripInvitationService(
                 ClearPending(token);
                 return;
             }
-            if (!session.IsAuthenticated || session.UserId != account || shell.CurrentPage != page)
+            if (!await NoInternetPopup.EnsureOnlineAsync() || !session.IsAuthenticated
+                || session.UserId != account || shell.CurrentPage != page || _pendingToken != token)
                 return;
 
             var response = await WithLoadingAsync(shell, "JoiningTrip",

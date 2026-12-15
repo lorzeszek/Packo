@@ -4,6 +4,13 @@ using Packo.Interfaces;
 using Packo.Repositories.Interfaces;
 using Packo.Services.Interfaces;
 
+public enum NetworkAccess { None, Local, Internet }
+public sealed class Connectivity
+{
+    public static Connectivity Current { get; } = new();
+    public NetworkAccess NetworkAccess { get; set; } = NetworkAccess.Internet;
+}
+
 public static class MainThread
 {
     public static Task InvokeOnMainThreadAsync(Action action) { action(); return Task.CompletedTask; }

@@ -46,7 +46,7 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <Label Text="{Binding PlanLabel}" Style="{StaticResource OfferMuted}" VerticalOptions="Center" />
                 <Button Grid.Column="1" Text="&#xE5D5;" FontFamily="MaterialIcons" FontSize="22"
-                        Command="{Binding RefreshCommand}" SemanticProperties.Description="{loc:Translate PremiumRefresh}"
+                        Clicked="OnRefreshClicked" IsEnabled="{Binding CanRequestRefresh}" SemanticProperties.Description="{loc:Translate PremiumRefresh}"
                         AutomationId="RefreshPremiumAccessButton" WidthRequest="44" HeightRequest="44" Padding="0"
                         CornerRadius="12" BackgroundColor="Transparent"
                         TextColor="{DynamicResource PackoAccent}" />
